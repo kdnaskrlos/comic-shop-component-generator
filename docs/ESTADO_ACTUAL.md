@@ -1,8 +1,8 @@
 # Estado actual — Comic Shop Component Generator
 
 - Actualización del 5 de diciembre de 2026.
-- Repositorio Git local `comic-shop-component-generator`, rama `main`, candidato `0.1.0`. Consulta `git rev-parse HEAD` para verificar la revisión de esta copia.
-- Estado parcial. El candidato compila y las pruebas locales pasan. La aceptación en Penpot y la publicación siguen pendientes.
+- Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.0`. El código inicial fue publicado en `f79ced5`.
+- Estado parcial. El código está en GitHub y las pruebas locales pasan. El despliegue espera la activación de GitHub Pages.
 
 ## Alcance
 
@@ -19,8 +19,8 @@ Crear seis variantes de icono de 24 × 24 px y nueve variantes de botón desde d
 - Falta ejecutar el lote dentro de Penpot. La instancia local aislada de Penpot 2.18 no completó la extracción de imágenes por falta de espacio en Docker. La prueba simulada cubre el flujo del plugin y la revisión de código contrastó las llamadas con la API oficial.
 - El briefing no identifica tokens o componentes concretos. El candidato expone un selector de recursos y usa tamaños, colores y etiqueta iniciales descritos en el README. Verificar la plantilla y los tokens del sistema de diseño real.
 - La skill Project Context v2.0 estaba disponible en el entorno. La skill general de desarrollo mencionada no se encontró entre las skills y archivos accesibles. Queda pendiente contrastar sus convenciones si se aporta su ubicación.
-- El workflow de Pages es manual. La publicación y la elección del repositorio remoto requieren autorización.
+- GitHub reconoció el workflow `GitHub Pages` en `main`. La API devolvió 403 al intentar activar Pages con la integración. La cuenta propietaria debe elegir GitHub Actions como origen de Pages.
 
 ## Siguiente paso
 
-Validar el candidato en un archivo de prueba de Penpot con una plantilla y tokens del sistema Comic Shop.
+Comprobar que GitHub Actions es el origen de Pages, ejecutar el workflow y verificar el manifiesto y todos los recursos publicados.

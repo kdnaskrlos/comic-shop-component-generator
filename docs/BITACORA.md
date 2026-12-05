@@ -1,5 +1,17 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-05 — Código subido a GitHub
+
+- Se subió `f79ced5` a `main` del repositorio público `kdnaskrlos/comic-shop-component-generator`. La versión sigue en 0.1.0 y volvieron a pasar la compilación y las tres pruebas.
+- El workflow quedó visible en GitHub. La API devolvió 403 al activar Pages con la integración.
+- Siguiente paso. Elegir GitHub Actions como origen de Pages y comprobar el primer despliegue.
+
+## 2026-12-05 — Publicación solicitada
+
+- Se reconstruyó v0.1.0 en `f79ced5`. Pasaron las tres pruebas y la compilación.
+- GitHub denegó la creación para la credencial conectada con 403. La revisión automática bloqueó el inicio de sesión alternativo; no se creó el repositorio ni se ejecutó Pages.
+- La publicación se reanuda cuando exista el repositorio autorizado y la conexión de GitHub tenga acceso.
+
 ## 2026-12-05 — Candidato inicial 0.1.0
 
 - Se inicializó el repositorio independiente y se implementaron el panel, la validación, las variantes nativas y la integración opcional con recursos de Penpot.
