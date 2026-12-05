@@ -1,0 +1,8 @@
+{
+  "name": "Comic Shop — Component Generator",
+  "description": "Crea y valida variantes de iconos y botones para el sistema de diseño Comic Shop.",
+  "version": 2,
+  "code": "plugin.js",
+  "icon": "icon.svg",
+  "permissions": ["content:read", "content:write", "library:read", "library:write"]
+}

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <title>Comic Shop — Component Generator</title>
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  </head>
+  <body>
+    <main class="panel">
+      <header class="brand">
+        <img src="./icon.svg" width="42" height="42" alt="">
+        <div>
+          <h1>Comic Shop</h1>
+          <p>Generador de componentes</p>
+        </div>
+      </header>
+
+      <form id="generator" novalidate>
+        <div class="body">
+          <fieldset id="inputs">
+            <label class="field" for="icon-name">Nombre del icono</label>
+            <input id="icon-name" name="icon-name" maxlength="48" autocomplete="off" placeholder="Ej. Carrito" required>
+            <div class="uploads">
+              <div class="upload">
+                <label for="outline">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 12v4a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4"/></svg>
+                  <span><strong>Contorno</strong><small id="outline-label">Cargar SVG</small></span>
+                </label>
+                <input id="outline" type="file" accept=".svg,image/svg+xml" aria-label="Cargar SVG de contorno" aria-describedby="outline-error" required>
+                <p class="file-error" id="outline-error" aria-live="polite"></p>
+              </div>
+              <div class="upload">
+                <label for="solid">
+                  <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 13V3m0 0L6.5 6.5M10 3l3.5 3.5M4 12v4a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1v-4"/></svg>
+                  <span><strong>Sólido</strong><small id="solid-label">Cargar SVG</small></span>
+                </label>
+                <input id="solid" type="file" accept=".svg,image/svg+xml" aria-label="Cargar SVG sólido" aria-describedby="solid-error" required>
+                <p class="file-error" id="solid-error" aria-live="polite"></p>
+              </div>
+            </div>
+          </fieldset>
+
+          <section class="preview" aria-labelledby="preview-heading">
+            <div class="section-header">
+              <h2 id="preview-heading">Vista previa</h2>
+              <span class="measure">24 × 24 px</span>
+            </div>
+            <div class="preview-switch" role="group" aria-label="Tipo de vista previa">
+              <button id="show-icons" type="button" aria-pressed="true">Iconos <span>6</span></button>
+              <button id="show-buttons" type="button" aria-pressed="false">Botones <span>9</span></button>
+            </div>
+            <div id="variant-preview"></div>
+          </section>
+
+          <details id="integration" class="integration">
+            <summary>
+              <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M3 6h8m3 0h3M3 14h3m3 0h8M11 3.5v5M6 11.5v5"/></svg>
+              Recursos de Penpot
+              <svg class="chevron" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m6 8 4 4 4-4"/></svg>
+            </summary>
+            <div class="integration-body">
+              <p id="library-status" class="secondary">Abre el plugin en Penpot para ver tus recursos.</p>
+              <button type="button" id="refresh" class="text-button" hidden>Actualizar recursos</button>
+              <fieldset id="mapping" hidden>
+                <label class="field" for="template">Plantilla de botones</label>
+                <select id="template"></select>
+                <p class="secondary">Las plantillas usan las propiedades Estado y Formato y una instancia «Icono» de 24 × 24 px en cada variante.</p>
+                <div id="token-fields"></div>
+              </fieldset>
+            </div>
+          </details>
+        </div>
+
+        <footer>
+          <p id="status" role="status" aria-live="polite">Carga los dos SVG para validar las variantes.</p>
+          <button id="submit" type="submit">Validar archivos <span aria-hidden="true">→</span></button>
+        </footer>
+      </form>
+    </main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

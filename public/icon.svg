@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" role="img" aria-label="Comic Shop">
+  <rect width="56" height="56" rx="14" fill="#1d1c1a"/>
+  <path d="M29 17H18v21h11M18 28H29M34 21h5v13h-5" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M34 17h5" stroke="#fa864a" stroke-width="3" stroke-linecap="round"/>
+</svg>
