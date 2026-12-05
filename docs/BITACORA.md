@@ -1,5 +1,11 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-05 — v0.1.0 publicada en GitHub Pages
+
+- Se confirmó GitHub Actions como origen público de Pages y se ejecutó el [workflow #47583883439](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47583883439) en `baa5ae9`. Resultado `success`.
+- Los diez archivos del artefacto, la raíz y el manifiesto con parámetro devolvieron HTTP 200 sin autenticación y coincidieron con la compilación local. El manifiesto y el código del plugin admiten CORS.
+- Próximo paso. Probar la generación en Penpot con la biblioteca de Comic Shop.
+
 ## 2026-12-05 — Código subido a GitHub
 
 - Se subió `f79ced5` a `main` del repositorio público `kdnaskrlos/comic-shop-component-generator`. La versión sigue en 0.1.0 y volvieron a pasar la compilación y las tres pruebas.
