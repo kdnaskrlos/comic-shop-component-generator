@@ -1,5 +1,10 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-06 — Aceptación definitiva de v0.1.3
+
+- El propietario confirmó en Penpot real que **Pedidos** generó seis variantes de iconos y nueve de botones y que el intercambio de variantes funciona correctamente.
+- La v0.1.3 se confirma como versión estable. Esta actualización registra la aceptación en la documentación.
+
 ## 2026-12-06 — v0.1.3 publicada en GitHub Pages
 
 - Se integró el [PR #3](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/3) en `64e3db7`. El [workflow #47607138024](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47607138024) completó la compilación, las 11 pruebas y el despliegue.

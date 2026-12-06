@@ -1,14 +1,18 @@
 # Estado actual — Comic Shop Component Generator
 
 - Actualización del 6 de diciembre de 2026.
-- Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.2`. El código inicial fue publicado en `f79ced5`.
-- v0.1.2 publicada en GitHub Pages desde `cfdc07c`, commit de integración del [PR #2](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/2).
+- Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión estable `0.1.3`. El código inicial fue publicado en `f79ced5`.
+- v0.1.3 publicada en GitHub Pages desde `64e3db7`, commit de integración del [PR #3](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/3). [Workflow de publicación #47607138024](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47607138024)
 
-## Corrección v0.1.3 en revisión
+## Aceptación definitiva de v0.1.3
+
+- El propietario confirmó en Penpot real la generación correcta de seis variantes de iconos y nueve de botones para **Pedidos**, así como el funcionamiento del intercambio de variantes.
+
+## Corrección de detección en v0.1.3
 
 - El diagnóstico real de Penpot 2.20.0 confirmó que `Library.components` solo enumera un representante por conjunto y que `library.connected` repite la biblioteca local.
 - El catálogo prioriza la biblioteca local al deduplicar por ID y expande los representantes con `Variants.variantComponents()`. Deduplica variantes por ID antes de aplicar los filtros existentes. La limpieza consulta la pertenencia al conjunto mediante la misma API.
-- Compilación y 11 pruebas aprobadas. La regresión reprodujo el fallo anterior y verificó el reconocimiento de 12 iconos y 18 botones, la generación y la limpieza de un lote parcial. Queda la comprobación de la corrección en Penpot real. GitHub Pages sigue en v0.1.2.
+- La compilación y las 11 pruebas automatizadas pasaron en local y en GitHub Actions. La regresión reprodujo el fallo anterior y verificó el reconocimiento de 12 iconos y 18 botones, la generación y la limpieza de un lote parcial.
 
 ## Iteración de diagnóstico v0.1.2
 
@@ -37,15 +41,10 @@ Ampliar `Iconos / Navegación` con seis variantes de 24 × 24 px y el conjunto d
 
 ## Actualizar en Penpot
 
-Cierra el plugin. Para una prueba sin caché previa, abre Penpot en una ventana privada nueva, inicia sesión e instala el manifiesto de producción desde el gestor de plugins. Para actualizar el perfil habitual, elimina la entrada anterior del gestor, borra los archivos en caché del navegador y reinstala desde el mismo manifiesto. Confirma que el encabezado muestre `v0.1.2`. En el documento real, abre **Diagnóstico de recursos**, ejecuta el diagnóstico y descarga el JSON. [Gestor de plugins de Penpot](https://help.penpot.app/plugins/getting-started/) · [Caché de recursos](https://help.penpot.app/plugins/deployment/).
+Cierra el plugin. Para una prueba sin caché previa, abre Penpot en una ventana privada nueva, inicia sesión e instala el manifiesto de producción desde el gestor de plugins. Para actualizar el perfil habitual, elimina la entrada anterior del gestor, borra los archivos en caché del navegador y reinstala desde el mismo manifiesto. Confirma que el encabezado muestre `v0.1.3`. [Gestor de plugins de Penpot](https://help.penpot.app/plugins/getting-started/) · [Caché de recursos](https://help.penpot.app/plugins/deployment/).
 
 ## Pendientes y decisiones
 
-- Falta verificar el lote corregido en la biblioteca real de Comic Shop. La publicación anterior y la simulación tienen evidencias independientes.
 - Los dos conjuntos deben estar en el archivo editable de origen. El flujo para botones reutiliza una familia completa y conserva Estilo y Color del icono enlazado cuando se reconocen. Una instancia ambigua detiene la validación.
 - La skill Project Context v2.0 estaba disponible en el entorno. La skill general de desarrollo mencionada no se encontró entre las skills y archivos accesibles. Queda pendiente contrastar sus convenciones si se aporta su ubicación.
 - GitHub Actions es el origen de Pages. El workflow sigue siendo manual. GitHub emitió un aviso de deprecación de Node.js 20 para algunas acciones y las ejecutó en Node.js 24.
-
-## Siguiente paso
-
-Revisar la v0.1.3 y confirmar en Penpot 2.20.0 que los conjuntos originales aparecen y contienen 12 iconos y 18 botones.

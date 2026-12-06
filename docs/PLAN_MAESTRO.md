@@ -2,7 +2,7 @@
 
 ## Estado y objetivo
 
-La v0.1.2 está publicada. El diagnóstico real de Penpot 2.20.0 mostró un representante por conjunto en `Library.components` y la biblioteca local repetida en `library.connected`. La v0.1.3 prioriza la biblioteca local y usa los miembros únicos de `Variants.variantComponents()` antes de aplicar los mismos filtros.
+La v0.1.3 está publicada y aceptada como versión estable. El diagnóstico real de Penpot 2.20.0 mostró un representante por conjunto en `Library.components` y la biblioteca local repetida en `library.connected`. La v0.1.3 prioriza la biblioteca local y usa los miembros únicos de `Variants.variantComponents()` antes de aplicar los mismos filtros.
 
 | Recurso reportado | Página | Inventario esperado |
 | --- | --- | --- |
@@ -24,6 +24,6 @@ El código oficial de Penpot 2.18.0 obtiene `Variants.properties` de un agregado
 
 ## Aceptación y continuidad
 
-1. Revisar el PR de v0.1.3. La regresión confirmó el reconocimiento de 12 iconos y 18 botones con el inventario observado.
-2. Tras aprobar una compilación de prueba, verificar el selector y comparar el catálogo y las combinaciones del informe con el JSON anterior.
-3. Verificar la ampliación en una copia editable con los conjuntos y tokens reales.
+- **Cerrada el 6 de diciembre de 2026.** El propietario confirmó en Penpot real que **Pedidos** generó seis variantes de iconos y nueve de botones y que el intercambio de variantes funciona correctamente.
+- La compilación y las 11 pruebas automatizadas pasaron. La regresión verificó el reconocimiento del inventario de 12 variantes de iconos y 18 de botones antes de ampliar los conjuntos.
+- La v0.1.3 queda como referencia estable del generador.
