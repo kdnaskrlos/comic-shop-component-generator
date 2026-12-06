@@ -1,7 +1,7 @@
 import type { Board, LibraryComponent, LibraryVariantComponent, Page, Shape, VariantContainer, Variants } from '@penpot/plugin-types'
 import manifest from '../public/manifest.json'
 import { buttonKey, buttonVariants, formats, key, pathKey, pluginVersion, states } from './model'
-import { buttonPath, buttonTemplates, hasMixedTextStyle, hasProperties, iconPath, instanceHeads, labelsIn, pickSlot, readCatalog, templateFamily, type VariantSet } from './penpot-document'
+import { buttonPath, buttonTemplates, hasMixedTextStyle, hasProperties, iconPath, instanceHeads, labelsIn, pickSlot, readCatalog, templateFamily, uniqueVariantMembers, type VariantSet } from './penpot-document'
 
 const required = ['icono', 'estado', 'formato']
 const writeRequested = ['content:write', 'library:write'].every(permission => manifest.permissions.includes(permission))
@@ -233,7 +233,10 @@ export function readDiagnostics() {
   })
 
   for (const [id, group] of groups) {
-    if (group.metadata && group.members.length) catalogSets.push({ id, path: group.path, library: group.library, local: group.local, metadata: group.metadata, members: group.members })
+    if (!group.metadata || !group.members.length) continue
+    const metadata = group.metadata
+    const members = attempt(id, 'Deduplicar Variants.variantComponents()', () => uniqueVariantMembers(metadata))
+    if (members) catalogSets.push({ id, path: group.path, library: group.library, local: group.local, metadata, members })
   }
   const observedCatalog = attempt('Catálogo', 'readCatalog()', () => readCatalog().templates.map(({ id, label }) => ({ id: scrub(id), label: scrub(label) })))
   const iconTargets = catalogSets.filter(set => pathKey(set.path) === iconPath && attempt(set.id, 'hasProperties(icono, estilo, color)', () => hasProperties(set, ['icono', 'estilo', 'color'])))
@@ -257,7 +260,7 @@ export function readDiagnostics() {
     const schemaMatches = candidates ? attempt(id, 'hasProperties(icono, estado, formato)', () => hasProperties(candidates, required)) : false
     const template = candidates ? attempt(id, 'buttonTemplates()', () => buttonTemplates([candidates])[0]) : null
     const seedFamily = template ? attempt(id, 'templateFamily()', () => templateFamily(template, iconSet)) : null
-    const combinations = group.members.map(member => {
+    const combinations = (candidates?.members ?? group.members).map(member => {
       const memberId = attempt(id, 'LibraryComponent.id', () => member.id)
       const entry = inspected.get(`${group.libraryId}:${scrub(memberId ?? '')}`)
       const properties = entry?.variantProps ?? readVariantProps(member, id)
@@ -293,7 +296,8 @@ export function readDiagnostics() {
     const families = [...byIcon].map(([icon, counts]) => ({ icon, combinations: Object.fromEntries(counts), missing: expected.filter(pair => !counts.has(pair)), duplicates: expected.filter(pair => (counts.get(pair) ?? 0) > 1), complete: expected.every(pair => counts.get(pair) === 1) }))
     const setPages = locate(group.id)
     const reasons: string[] = []
-    if (!candidates) reasons.push('Ningún componente de Library.components confirmó isVariant() y el id de este conjunto.')
+    if (!group.members.length) reasons.push('Ningún componente de Library.components confirmó isVariant() y el id de este conjunto.')
+    else if (!candidates) reasons.push('No se pudo ampliar el inventario mediante Variants.variantComponents().')
     if (schemaMatches === false) reasons.push('Variantes con esquema distinto de las tres propiedades Icono, Estado y Formato.')
     if (schemaMatches === null) reasons.push('Error al leer o normalizar Variants.properties.')
     if (!families.length) reasons.push('El algoritmo no pudo agrupar miembros por Icono.')
@@ -326,7 +330,7 @@ export function readDiagnostics() {
           slotId: scalar(attempt(id, 'templateFamily.slot.id', () => seed.slot?.id)),
           labelIds: seed.labels.map(label => scalar(attempt(id, 'templateFamily.label.id', () => label.id))),
         } : null) ?? null,
-        editing: { inLocalLibrary: group.local, connectedLibrary: connectedIds.has(group.libraryId), effectivePermission: null, manifestRequestsContentAndLibraryWrite: writeRequested },
+        editing: { inLocalLibrary: group.local, connectedLibrary: !group.local && connectedIds.has(group.libraryId), effectivePermission: null, manifestRequestsContentAndLibraryWrite: writeRequested },
       },
     }
   })
