@@ -1,5 +1,17 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-06 — Ajustes de revisión de v0.1.1
+
+- Se actualizaron las etiquetas de las nueve variantes, los valores por defecto de tokens, la vista previa por formato y la normalización de SVG de CorelDRAW.
+- Se verificó la detección entre páginas y la limpieza de variantes creadas por `addVariant` sin confirmación de selección. Compilación, cinco pruebas simuladas y comprobaciones en Chromium aprobadas.
+- Cambios en `fix/v0.1.1` para el [PR #1](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/1). La aceptación de v0.1.1 en la biblioteca real sigue pendiente.
+
+## 2026-12-06 — Ampliación de conjuntos existentes
+
+- Se corrigió el catálogo para agrupar las variantes de botón por Icono, Estado y Formato. Se añaden 6 iconos y 9 botones en sus contenedores existentes mediante la API oficial.
+- Compilación, cuatro pruebas con editor simulado y comprobaciones de carga SVG y recursos en Chromium aprobadas. El propietario reportó el comportamiento de v0.1.0 en Penpot. La corrección sigue pendiente de aceptación en la biblioteca real.
+- Rama `fix/v0.1.1` para revisión. GitHub Pages sigue sirviendo `baa5ae9`.
+
 ## 2026-12-05 — v0.1.0 publicada en GitHub Pages
 
 - Se confirmó GitHub Actions como origen público de Pages y se ejecutó el [workflow #47583883439](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47583883439) en `baa5ae9`. Resultado `success`.

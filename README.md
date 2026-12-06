@@ -1,28 +1,29 @@
 # Comic Shop — Component Generator
 
-Plugin de Penpot para crear dos conjuntos de variantes nativas a partir de un nombre y dos SVG. El panel funciona en español y empaqueta Plus Jakarta Sans. El proyecto usa TypeScript, Vite y la API oficial de Penpot. Los archivos se procesan en el navegador y los componentes se guardan en el archivo activo de Penpot.
+Plugin de Penpot para ampliar dos conjuntos de variantes nativas a partir de un nombre y dos SVG. El panel funciona en español y empaqueta Plus Jakarta Sans. El proyecto usa TypeScript, Vite y la API oficial de Penpot. Los archivos se procesan en el navegador y los componentes se guardan en el archivo activo de Penpot.
 
 ## Instalar y usar
 
-En el gestor de plugins de Penpot, instala el plugin con la URL del `manifest.json` publicado. Abre un archivo de diseño con permisos de edición.
+En el gestor de plugins de Penpot, instala el plugin con la URL del `manifest.json` publicado. Abre el archivo de biblioteca que contiene los conjuntos y comprueba que tienes permisos de edición.
 
 1. Escribe el nombre del icono y carga los SVG de **Contorno** y **Sólido**.
-2. Revisa las dos matrices. Abre **Recursos de Penpot** para vincular tokens de color activos o una plantilla de botones.
+2. Revisa las dos matrices. Abre **Recursos de Penpot** para elegir el conjunto de botones y, si corresponde, asignar tokens de color activos a los iconos.
 3. Pulsa **Validar archivos**. Si la revisión confirma el destino y los recursos, pulsa **Generar variantes**.
 
-El plugin crea los conjuntos `Comic Shop / Iconos / <nombre>` y `Comic Shop / Botones / <nombre>` y los deja seleccionados en el lienzo. La revisión detecta rutas coincidentes en las bibliotecas local y conectadas, además de conjuntos coincidentes en la página activa. Una segunda comprobación se ejecuta al generar. Cada lote se agrupa como una operación de Deshacer.
+El nombre se añade como un valor de **Icono** en los conjuntos existentes y sustituye el texto de las etiquetas de los nueve botones, incluidas las ocultas. Penpot conserva el estilo uniforme y los tokens, la alineación y la visibilidad de cada etiqueta. La validación rechaza nombres presentes en cualquiera de los dos destinos y se repite al generar. Penpot puede abrir las páginas de los conjuntos y vuelve a la página inicial al terminar.
 
-| Conjunto | Propiedades | Combinaciones |
+| Conjunto | Propiedades | Variantes nuevas por icono |
 | --- | --- | --- |
-| Iconos | Estilo · Contorno, Sólido. Color · Negro, Blanco, Gris. | 6 marcos de 24 × 24 px |
-| Botones | Estado · Activo, Inactivo, Hover. Formato · Móvil, Compacto, Extendido. | 9 botones con una instancia vinculada del icono generado |
+| `Iconos / Navegación` | Icono · Estilo · Color | 6 marcos de 24 × 24 px con Contorno y Sólido en Negro, Blanco y Gris |
+| `Navegación / Botón` o conjunto seleccionado | Icono · Estado · Formato | 9 botones con Activo, Inactivo y Hover en Móvil, Compacto y Extendido |
 
 ### SVG y recursos de biblioteca
 
-- Cada SVG admite hasta 256 KB y debe tener `viewBox` válido o dimensiones positivas en píxeles. El plugin conserva las proporciones y centra el área original en 24 × 24 px. Usa trazados, formas básicas, grupos y estilos de relleno y trazo. Convierte primero texto, imágenes, filtros, máscaras, degradados y referencias en trazados simples.
-- Los tokens de color provienen de los conjuntos activos del archivo. Puedes vincular los tres colores de icono y, con el estilo inicial, el fondo de cada estado de botón.
-- Una plantilla puede proceder de la biblioteca local o de una conectada. Debe tener las nueve combinaciones de `Estado` y `Formato` y una instancia de componente llamada `Icono` de 24 × 24 px en cada variante. El plugin conserva cada botón base como una instancia y reemplaza el icono dentro de ella.
-- El estilo inicial asigna iconos sólidos en blanco para **Activo**, gris para **Inactivo** y negro para **Hover**. **Móvil** usa 44 × 44 px y solo icono. **Compacto** y **Extendido** usan 124 × 40 y 192 × 48 px, respectivamente, con la etiqueta editable «Acción». Los estados quedan disponibles como variantes de diseño.
+- Cada SVG admite hasta 256 KB y debe tener `viewBox` válido o dimensiones positivas en píxeles. El plugin conserva las proporciones y centra el área original en 24 × 24 px. Usa trazados, formas básicas, grupos y estilos de relleno y trazo. El normalizador de CorelDRAW elimina declaraciones de exportación, metadatos y definiciones de estilo, aplica clases simples y conserva los trazados, las transformaciones y las reglas de relleno. Rechaza entidades XML, referencias externas y scripts. Convierte primero texto, imágenes, filtros, máscaras, degradados y referencias en trazados simples.
+- Los tokens de color provienen de los conjuntos activos del archivo. Si están activos, se preseleccionan `color.negro`, `color.blanco` y `nav.icono.inactivo`. Puedes sustituirlos desde el panel. La vista previa de botones muestra el fondo y el texto de cada variante de la plantilla, y distingue el fondo Activo de Móvil de los formatos de escritorio cuando son distintos.
+- El conjunto de botones debe ofrecer las nueve combinaciones de `Estado` y `Formato` para un mismo valor de `Icono`. Las 18 variantes de `Inicio` y `Avisos` se detectan como dos familias dentro de un único conjunto.
+- El plugin identifica la instancia por su vínculo a `Iconos / Navegación`. Si el vínculo apunta a otra fuente, intenta resolver una instancia única por sus metadatos, su nombre o sus dimensiones. Conserva el estilo y el color de la variante vinculada cuando los reconoce. Si quedan varias candidatas indistinguibles o el botón solo contiene trazados sin una instancia identificable, la validación detiene el lote antes de escribir. También comprueba que cada botón tenga una etiqueta identificable de estilo uniforme.
+- Las bibliotecas conectadas se identifican en el catálogo. Para añadir variantes, abre el archivo que contiene los dos conjuntos originales.
 
 ## Desarrollo y publicación
 

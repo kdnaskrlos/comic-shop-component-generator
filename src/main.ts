@@ -1,8 +1,8 @@
 import '@fontsource-variable/plus-jakarta-sans'
 import './style.css'
 import {
-  buttonDefaults, colors, formats, maxSvgBytes, palette, states, styles, tokenRoles, validateName,
-  type Catalog, type Draft, type IconStyle, type Reply, type Request, type TokenSelection,
+  buttonDefaults, buttonKey, colors, defaultTokens, formats, maxSvgBytes, palette, states, styles, validateName,
+  type Catalog, type Draft, type ButtonFormat, type IconColor, type IconStyle, type Reply, type Request, type TokenSelection,
 } from './model'
 import { colorize } from './paint'
 import { prepareSvg } from './svg'
@@ -31,6 +31,7 @@ let pending: { id: number; type: 'validate' | 'generate' } | undefined
 let catalogId = 0
 let catalogTimer: number | undefined
 let reviewedOutside = false
+let resources: Catalog | undefined
 
 function setStatus(message: string, tone = '') {
   status.textContent = message
@@ -70,7 +71,14 @@ function iconSample(svg: string | undefined, color: string): HTMLElement {
   return empty
 }
 
+function previewColor(color: IconColor): string {
+  const chosen = selectedTokens()[color]
+  const resolved = chosen && resources?.tokenColors?.[chosen]
+  return resolved && !/[<>&"'\\]/.test(resolved) && CSS.supports('color', resolved) ? resolved : palette[color]
+}
+
 function renderPreview() {
+  const samples = resources?.templates.find(item => item.id === template.value)?.samples
   showIcons.setAttribute('aria-pressed', String(tab === 'icons'))
   showButtons.setAttribute('aria-pressed', String(tab === 'buttons'))
   const table = document.createElement('table')
@@ -96,27 +104,39 @@ function renderPreview() {
         const swatch = document.createElement('div')
         swatch.className = 'swatch'
         swatch.dataset.color = color
-        swatch.append(iconSample(files[heading as IconStyle], palette[color]))
+        swatch.append(iconSample(files[heading as IconStyle], previewColor(color)))
         row.insertCell().append(swatch)
       }
     } else {
       for (const state of states) {
-        const style = buttonDefaults[state]
+        const sample = samples?.[buttonKey(heading as ButtonFormat, state)]
+        const fallback = buttonDefaults[state]
         const swatch = document.createElement('div')
         swatch.className = 'swatch button-sample'
-        swatch.style.setProperty('--sample-bg', style.background)
-        swatch.style.setProperty('--sample-text', style.text)
-        swatch.append(iconSample(files.Sólido, palette[style.icon]))
-        if (heading !== 'Móvil') swatch.append('Acción')
+        swatch.style.background = sample?.background ?? fallback.background
+        swatch.style.borderRadius = sample ? `${Math.min(sample.radius, 16)}px` : ''
+        swatch.append(iconSample(files[sample?.style ?? 'Sólido'], previewColor(sample?.color ?? fallback.icon)))
+        if (sample ? sample.label : heading !== 'Móvil') {
+          const label = document.createElement('span')
+          label.className = 'sample-label'
+          label.textContent = nameInput.value.trim() || 'Acción'
+          label.style.color = sample?.label?.color ?? fallback.text
+          const family = sample?.label?.family
+          if (family && family !== 'mixed') label.style.fontFamily = `${JSON.stringify(family)}, sans-serif`
+          label.style.fontWeight = sample?.label?.weight ?? ''
+          if (sample?.label?.align === 'left') swatch.style.justifyContent = 'flex-start'
+          if (sample?.label?.align === 'right') swatch.style.justifyContent = 'flex-end'
+          swatch.append(label)
+        }
         row.insertCell().append(swatch)
       }
     }
   }
   preview.replaceChildren(table)
-  if (template.value || Object.keys(selectedTokens()).length) {
+  if (tab === 'buttons' || Object.keys(selectedTokens()).length) {
     const note = document.createElement('p')
     note.className = 'variant-note'
-    note.textContent = 'La muestra usa el estilo inicial. Penpot aplicará los recursos seleccionados.'
+    note.textContent = tab === 'buttons' ? (samples ? 'Colores y etiquetas de la plantilla seleccionada.' : 'Selecciona una plantilla para ver sus colores.') : 'Penpot aplicará los tokens seleccionados.'
     preview.append(note)
   }
 }
@@ -170,45 +190,36 @@ function wireUpload(style: IconStyle, prefix: string) {
 
 function selectedTokens(): TokenSelection {
   const tokens: TokenSelection = {}
-  for (const role of tokenRoles) {
+  for (const role of colors) {
     const input = tokenFields.querySelector<HTMLSelectElement>(`select[data-token="${role}"]`)
     if (input?.value && !input.disabled) tokens[role] = input.value
   }
   return tokens
 }
 
-function updateTemplate() {
-  for (const state of states) {
-    const select = tokenFields.querySelector<HTMLSelectElement>(`select[data-token="${state}"]`)
-    if (select) {
-      select.disabled = !!template.value
-      select.closest('label')!.hidden = !!template.value
-    }
-  }
-}
-
 function applyCatalog(catalog: Catalog) {
   const priorTemplate = template.value
-  const priorTokens = selectedTokens()
+  const priorTokens = new Map([...tokenFields.querySelectorAll<HTMLSelectElement>('select')].map(select => [select.dataset.token, select.value]))
+  resources = catalog
   libraryStatus.textContent = `${catalog.file} · ${catalog.page}`
-  template.replaceChildren(new Option('Estilo inicial', ''), ...catalog.templates.map(item => new Option(item.label, item.id)))
-  if (catalog.templates.some(item => item.id === priorTemplate)) template.value = priorTemplate
+  template.replaceChildren(new Option(catalog.templates.length ? 'Selecciona un conjunto' : 'Sin conjuntos compatibles', ''), ...catalog.templates.map(item => new Option(item.label, item.id)))
+  template.value = catalog.templates.some(item => item.id === priorTemplate) ? priorTemplate : catalog.preferredTemplateId
   tokenFields.replaceChildren()
   if (catalog.tokens.length) {
-    for (const role of tokenRoles) {
+    for (const role of colors) {
       const label = document.createElement('label')
       label.className = 'field'
-      label.textContent = colors.some(color => color === role) ? `Icono · ${role}` : `Botón · ${role}`
+      label.textContent = `Icono · ${role}`
       const select = document.createElement('select')
       select.dataset.token = role
-      select.append(new Option('Estilo inicial', ''), ...catalog.tokens.map(token => new Option(token, token)))
-      const prior = priorTokens[role]
-      if (prior && catalog.tokens.includes(prior)) select.value = prior
+      select.append(new Option('Color inicial', ''), ...catalog.tokens.map(token => new Option(token, token)))
+      const prior = priorTokens.get(role)
+      const preferred = prior === '' || (prior && catalog.tokens.includes(prior)) ? prior : defaultTokens[role]
+      select.value = catalog.tokens.includes(preferred) ? preferred : ''
       label.append(select)
       tokenFields.append(label)
     }
   }
-  updateTemplate()
   mapping.hidden = false
   invalidate()
   renderPreview()
@@ -243,9 +254,9 @@ window.addEventListener('message', (event: MessageEvent<Reply>) => {
   if (!pending || message.id !== pending.id) return
   if (message.type === 'validated' && pending.type === 'validate') {
     ticket = message.id
-    setStatus(`Listo para crear 15 variantes en «${message.page}».`, 'success')
+    setStatus(`Listo para añadir 6 variantes a «${message.iconSet}» y 9 a «${message.buttonSet}».`, 'success')
   } else if (message.type === 'generated' && pending.type === 'generate') {
-    setStatus('Listo. Se crearon 6 variantes de iconos y 9 de botones.', 'success')
+    setStatus('Listo. Se añadieron 6 variantes de iconos y 9 de botones a sus conjuntos.', 'success')
   } else if (message.type === 'error') {
     setStatus(message.message, 'error')
   } else {
@@ -260,6 +271,7 @@ window.addEventListener('message', (event: MessageEvent<Reply>) => {
 nameInput.addEventListener('input', () => {
   nameInput.removeAttribute('aria-invalid')
   invalidate()
+  if (tab === 'buttons') renderPreview()
 })
 nameInput.addEventListener('keydown', event => {
   if (event.key === 'Enter' && ticket !== undefined) event.preventDefault()
@@ -268,7 +280,6 @@ showIcons.addEventListener('click', () => { tab = 'icons'; renderPreview() })
 showButtons.addEventListener('click', () => { tab = 'buttons'; renderPreview() })
 refresh.addEventListener('click', requestCatalog)
 mapping.addEventListener('change', () => {
-  updateTemplate()
   invalidate()
   renderPreview()
 })
@@ -281,7 +292,7 @@ form.addEventListener('submit', event => {
     const validated = ticket
     ticket = undefined
     pending = { id: requestId, type: 'generate' }
-    setStatus('Creando los conjuntos de variantes en el lienzo…')
+    setStatus('Añadiendo variantes a los conjuntos…')
     post({ type: 'generate', id: requestId, ticket: validated })
   } else {
     let name: string
