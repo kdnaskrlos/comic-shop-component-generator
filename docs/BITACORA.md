@@ -1,10 +1,15 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-06 — v0.1.3 publicada en GitHub Pages
+
+- Se integró el [PR #3](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/3) en `64e3db7`. El [workflow #47607138024](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47607138024) completó la compilación, las 11 pruebas y el despliegue.
+- Los diez archivos publicados, la raíz y el manifiesto con parámetro de versión devolvieron HTTP 200. Su contenido coincidió con la compilación de `64e3db7`.
+
 ## 2026-12-06 — Corrección de inventario v0.1.3
 
 - El JSON real de Penpot 2.20.0 mostró representantes por conjunto y la biblioteca local repetida entre las conectadas.
 - Se deduplicaron bibliotecas y miembros por ID y se adoptó `variantComponents()` para el inventario. Pasaron la compilación y las 11 pruebas, incluida la regresión con 12 iconos y 18 botones.
-- La corrección queda en `fix/v0.1.3-detection` para revisión. GitHub Pages sigue en v0.1.2.
+- La corrección se preparó en `fix/v0.1.3-detection` para revisión.
 
 ## 2026-12-06 — v0.1.2 publicada en GitHub Pages
 
