@@ -1,5 +1,11 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-06 — v0.1.1 publicada para pruebas controladas
+
+- Se integró el [PR #1](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/1) en `66b9b2f`. El [workflow #47602818614](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47602818614) completó compilación, pruebas y despliegue. La revisión integrada pasó cinco pruebas en local.
+- Los diez archivos públicos, la raíz y el manifiesto con parámetro de versión devolvieron HTTP 200 y coincidieron con la compilación de `66b9b2f`. El manifiesto y el código admiten CORS.
+- Se registraron los pasos de reinstalación para evitar la caché anterior. La prueba en la biblioteca real de Comic Shop sigue pendiente.
+
 ## 2026-12-06 — Ajustes de revisión de v0.1.1
 
 - Se actualizaron las etiquetas de las nueve variantes, los valores por defecto de tokens, la vista previa por formato y la normalización de SVG de CorelDRAW.

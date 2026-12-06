@@ -1,8 +1,8 @@
 # Estado actual — Comic Shop Component Generator
 
 - Actualización del 6 de diciembre de 2026.
-- Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.0`. El código inicial fue publicado en `f79ced5`.
-- v0.1.0 publicada en GitHub Pages desde `baa5ae9`. Corrección de conjuntos en la rama `fix/v0.1.1` para revisión.
+- Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.1`. El código inicial fue publicado en `f79ced5`.
+- v0.1.1 publicada en GitHub Pages desde `66b9b2f`, commit de integración del [PR #1](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/1).
 
 ## Alcance
 
@@ -17,9 +17,13 @@ Ampliar `Iconos / Navegación` con seis variantes de 24 × 24 px y el conjunto d
 - `npm test` pasó cinco pruebas con un editor simulado. Cubren la ampliación de 18 a 27 botones, los textos y sus estilos, la visibilidad, los tokens, las dimensiones, las instancias de 24 × 24 px, la detección entre páginas y la limpieza ante fallos.
 - Chromium verificó la carga válida e inválida de SVG, las matrices y los recursos desde una subruta. Con un iframe simulado verificó el desplegable, los tokens preseleccionados, los fondos por formato y la confirmación del lote. Una muestra SVG con estructura CorelDRAW conservó un hueco comprobado por píxeles y se rechazaron scripts, eventos, entidades y hojas externas.
 
-- El workflow manual [GitHub Pages #47583883439](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47583883439) terminó con éxito. GitHub Actions ejecutó la instalación, la compilación, las tres pruebas y el despliegue.
+- El workflow manual [GitHub Pages #47602818614](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47602818614) terminó con éxito. GitHub Actions aprobó la instalación, compilación, pruebas y despliegue. La compilación local del mismo commit confirmó cinco pruebas aprobadas.
 - Se verificaron sin autenticación los diez archivos del artefacto publicado, la raíz del sitio y el manifiesto con parámetro de versión. Todos devolvieron HTTP 200 y coincidieron con la salida local. El manifiesto y `plugin.js` respondieron con `Access-Control-Allow-Origin: *`.
 - [GitHub Pages](https://kdnaskrlos.github.io/comic-shop-component-generator/) · [Manifiesto de instalación para Penpot](https://kdnaskrlos.github.io/comic-shop-component-generator/manifest.json).
+
+## Actualizar en Penpot
+
+Cierra el plugin. Para una prueba sin caché previa, abre Penpot en una ventana privada nueva, inicia sesión e instala el manifiesto de producción desde el gestor de plugins. Para actualizar el perfil habitual, elimina la entrada anterior del gestor, borra los archivos en caché del navegador y reinstala desde el mismo manifiesto. Confirma la versión al abrir `Recursos de Penpot`: si el archivo tiene activos los tokens del sistema, se preseleccionan `color.negro`, `color.blanco` y `nav.icono.inactivo`. [Gestor de plugins de Penpot](https://help.penpot.app/plugins/getting-started/) · [Caché de recursos](https://help.penpot.app/plugins/deployment/).
 
 ## Pendientes y decisiones
 
