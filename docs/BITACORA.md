@@ -4,7 +4,7 @@
 
 - Se corrigió el catálogo para agrupar las variantes de botón por Icono, Estado y Formato. Se añaden 6 iconos y 9 botones en sus contenedores existentes mediante la API oficial.
 - Compilación, cuatro pruebas con editor simulado y comprobaciones de carga SVG y recursos en Chromium aprobadas. El propietario reportó el comportamiento de v0.1.0 en Penpot. La corrección sigue pendiente de aceptación en la biblioteca real.
-- Rama local `fix/ampliar-conjuntos-penpot`. GitHub Pages sigue sirviendo `baa5ae9`.
+- Rama `fix/v0.1.1` para revisión. GitHub Pages sigue sirviendo `baa5ae9`.
 
 ## 2026-12-05 — v0.1.0 publicada en GitHub Pages
 

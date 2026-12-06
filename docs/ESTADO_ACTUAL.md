@@ -2,7 +2,7 @@
 
 - Actualización del 6 de diciembre de 2026.
 - Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.0`. El código inicial fue publicado en `f79ced5`.
-- v0.1.0 publicada en GitHub Pages desde `baa5ae9`. Corrección de conjuntos en la rama local `fix/ampliar-conjuntos-penpot`.
+- v0.1.0 publicada en GitHub Pages desde `baa5ae9`. Corrección de conjuntos en la rama `fix/v0.1.1` para revisión.
 
 ## Alcance
 
