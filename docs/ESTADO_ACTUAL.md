@@ -4,6 +4,13 @@
 - Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.1`. El código inicial fue publicado en `f79ced5`.
 - v0.1.1 publicada en GitHub Pages desde `66b9b2f`, commit de integración del [PR #1](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/1).
 
+## Iteración de diagnóstico v0.1.2
+
+- Rama `fix/v0.1.2-diagnostics` basada en `3e52522`. GitHub Pages sigue sirviendo v0.1.1.
+- Evidencia reportada por el propietario. Tras reinstalar v0.1.1 y limpiar la caché, Penpot sigue mostrando «Sin conjuntos compatibles». Funcionan la instalación, los SVG, la vista previa de iconos y los tres tokens por defecto. Se reportan 12 variantes nativas de iconos y 18 de botones que se pueden intercambiar manualmente.
+- Implementado un informe local de solo lectura. Compara biblioteca, páginas, contenedores, `Variants.properties`, `variantComponents()`, `variantProps`, capas e instancias y el resultado de los filtros actuales. Captura errores por operación y registra los permisos efectivos como desconocidos.
+- Evidencia directa. TypeScript y compilación aprobados, diez pruebas automatizadas aprobadas, comprobación de copia y descarga en Chromium con Penpot simulado. La causa del fallo en el documento real sigue pendiente de su JSON.
+
 ## Alcance
 
 Ampliar `Iconos / Navegación` con seis variantes de 24 × 24 px y el conjunto de botones seleccionado con nueve variantes. El nombre nuevo es el valor de la propiedad `Icono` en ambos conjuntos. La detección debe aceptar las 18 variantes de `Navegación / Botón` y preservar las variantes originales.
@@ -34,4 +41,4 @@ Cierra el plugin. Para una prueba sin caché previa, abre Penpot en una ventana 
 
 ## Siguiente paso
 
-Probar la corrección en una copia editable de la biblioteca de Comic Shop y comprobar que los botones pasan de 18 a 27.
+Tras revisar la v0.1.2, ejecutar el diagnóstico en el documento real y adjuntar a la revisión el JSON inspeccionado.

@@ -1,4 +1,5 @@
 import { pluginName, type Draft, type Reply, type Request } from './model'
+import { readDiagnostics } from './diagnostics'
 import { generate, preflight, readCatalog } from './penpot-document'
 
 let reviewed: { ticket: number; draft: Draft; pageId: string; fileId: string; iconSetId: string; buttonSetId: string } | undefined
@@ -11,6 +12,9 @@ penpot.ui.onMessage<Request>(async message => {
   try {
     if (type === 'catalog') {
       send({ type: 'catalog', id, catalog: readCatalog() })
+    } else if (type === 'diagnose') {
+      if (generating) throw new Error('Espera a que termine la generación para ejecutar el diagnóstico.')
+      send({ type: 'diagnostic', id, report: readDiagnostics() })
     } else if (type === 'validate') {
       if (generating) throw new Error('Ya hay una generación en curso.')
       reviewed = undefined

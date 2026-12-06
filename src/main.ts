@@ -1,5 +1,6 @@
 import '@fontsource-variable/plus-jakarta-sans'
 import './style.css'
+import { setupDiagnosticPanel } from './diagnostic-panel'
 import {
   buttonDefaults, buttonKey, colors, defaultTokens, formats, maxSvgBytes, palette, states, styles, validateName,
   type Catalog, type Draft, type ButtonFormat, type IconColor, type IconStyle, type Reply, type Request, type TokenSelection,
@@ -241,9 +242,16 @@ function requestCatalog() {
   }, 5000)
 }
 
+const receiveDiagnostic = setupDiagnosticPanel(embedded, () => {
+  const requestId = ++id
+  post({ type: 'diagnose', id: requestId })
+  return requestId
+})
+
 window.addEventListener('message', (event: MessageEvent<Reply>) => {
   if (!embedded || event.source !== window.parent || !event.data || typeof event.data !== 'object') return
   const message = event.data
+  if (receiveDiagnostic(message)) return
   if (message.id === catalogId && (message.type === 'catalog' || message.type === 'error')) {
     clearTimeout(catalogTimer)
     refresh.disabled = false
