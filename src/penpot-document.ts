@@ -26,6 +26,10 @@ interface Seed {
   page: Page
 }
 
+interface CreatedVariant extends Seed {
+  metadata: Variants
+}
+
 interface IconSeed extends Seed {
   style: IconStyle
   color: IconColor
@@ -73,22 +77,29 @@ function activeColors(): Map<string, TokenColor> {
   return tokens
 }
 
+export function uniqueVariantMembers(metadata: Variants): LibraryVariantComponent[] {
+  const members = new Map<string, LibraryVariantComponent>()
+  for (const member of metadata.variantComponents()) {
+    if (member.isVariant() && !members.has(member.id)) members.set(member.id, member)
+  }
+  return [...members.values()]
+}
+
 function variantSets(): VariantSet[] {
   const local = penpot.library.local
+  const seenLibraries = new Set<string>()
   const sets = new Map<string, VariantSet>()
   for (const library of [local, ...penpot.library.connected]) {
+    if (seenLibraries.has(library.id)) continue
+    seenLibraries.add(library.id)
     for (const component of library.components) {
       if (!component.isVariant()) continue
       const metadata = component.variants
       if (!metadata) continue
       const id = `${library.id}:${metadata.id}`
-      let set = sets.get(id)
-      if (!set) {
-        const path = [component.path, component.name].filter(Boolean).join(' / ')
-        set = { id, path, library: library.name, local: library.id === local.id, metadata, members: [] }
-        sets.set(id, set)
-      }
-      set.members.push(component)
+      if (sets.has(id)) continue
+      const path = [component.path, component.name].filter(Boolean).join(' / ')
+      sets.set(id, { id, path, library: library.name, local: library.id === local.id, metadata, members: uniqueVariantMembers(metadata) })
     }
   }
   return [...sets.values()]
@@ -367,14 +378,13 @@ function applyIconToken(shape: Shape, token: TokenColor) {
 }
 
 async function duplicateVariant(
-  plan: Plan, seed: Seed, set: VariantSet, desired: Record<string, string>, created: Seed[],
+  plan: Plan, seed: Seed, set: VariantSet, desired: Record<string, string>, created: CreatedVariant[],
 ): Promise<{ component: LibraryVariantComponent; board: Board }> {
   const { component, page } = seed
   await activate(plan.fileId, page)
   const metadata = set.metadata
-  const members = metadata.variantComponents()
+  const members = uniqueVariantMembers(metadata)
   if (members.some(member => {
-    if (!member.isVariant()) return false
     const values = props(member)
     return Object.entries(desired).every(([name, value]) => same(values.get(name), value))
   })) throw new Error(`La combinación ya existe en «${set.path}». Vuelve a validar el lote.`)
@@ -383,7 +393,7 @@ async function duplicateVariant(
   const [last] = sourceProps.at(-1) ?? []
   function identifyCopy(): LibraryVariantComponent | undefined {
     const selected = new Set(penpot.selection.map(shape => shape.id))
-    const added = metadata.variantComponents().filter((member): member is LibraryVariantComponent => !existing.has(member.id) && member.isVariant())
+    const added = uniqueVariantMembers(metadata).filter(member => !existing.has(member.id))
     const matching = added.filter(member => last && /^Value \d+$/.test(member.variantProps[last]) && member.variantProps[last] !== component.variantProps[last]
       && sourceProps.slice(0, -1).every(([name, value]) => member.variantProps[name] === value))
     const confirmed = matching.filter(member => selected.has(member.mainInstance()?.id))
@@ -396,10 +406,10 @@ async function duplicateVariant(
       `Penpot no confirmó la nueva variante en «${set.path}». Revisa el conjunto si aparecieron copias simultáneas.`)
   } catch (error) {
     const partial = identifyCopy()
-    if (partial) created.push({ component: partial, page })
+    if (partial) created.push({ component: partial, page, metadata })
     throw error
   }
-  created.push({ component: copy, page })
+  created.push({ component: copy, page, metadata })
   const board = copy.mainInstance()
   if (board?.type !== 'board') throw new Error('Penpot no devolvió el marco de la variante nueva.')
 
@@ -418,7 +428,7 @@ async function duplicateVariant(
 
 export async function generate(draft: Draft, plan: Plan): Promise<void> {
   const { fileId, name, iconSet, template, tokens } = plan
-  const created: Seed[] = []
+  const created: CreatedVariant[] = []
   const imported: { page: Page; id: string }[] = []
   const newIcons = new Map<string, LibraryVariantComponent>()
   const selection = penpot.selection.map(shape => shape.id)
@@ -503,10 +513,10 @@ export async function generate(draft: Draft, plan: Plan): Promise<void> {
     }
   } catch (error) {
     try {
-      for (const { component, page } of created.reverse()) {
+      for (const { component, page, metadata } of created.reverse()) {
         await activate(fileId, page)
-        if (penpot.library.local.components.some(member => member.id === component.id)) component.remove()
-        await waitFor(fileId, page, () => penpot.library.local.components.every(member => member.id !== component.id) ? true : undefined,
+        if (uniqueVariantMembers(metadata).some(member => member.id === component.id)) component.remove()
+        await waitFor(fileId, page, () => uniqueVariantMembers(metadata).every(member => member.id !== component.id) ? true : undefined,
           'Penpot no confirmó la limpieza de una variante nueva.')
       }
       for (const { id, page } of imported.reverse()) {
@@ -514,7 +524,7 @@ export async function generate(draft: Draft, plan: Plan): Promise<void> {
         page.getShapeById(id)?.remove()
       }
       for (const { set, page, board, width, height, members } of containers) {
-        const current = set.metadata.variantComponents()
+        const current = uniqueVariantMembers(set.metadata)
         if (current.length === members.size && current.every(member => members.has(member.id))
           && (board.width !== width || board.height !== height)) {
           await activate(fileId, page)

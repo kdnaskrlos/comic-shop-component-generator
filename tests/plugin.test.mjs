@@ -326,7 +326,7 @@ test('diagnostica el catálogo, las dos páginas, los vínculos y los textos ocu
     component.addVariant = component.remove = component.setVariantProperty = () => assert.fail('variante modificada')
   }
   const report = await diagnose(env)
-  assert.equal(report.pluginVersion, 'v0.1.2')
+  assert.equal(report.pluginVersion, 'v0.1.3')
   assert.equal(report.api.penpotVersion, '2.18.0-simulado')
   assert.equal(report.api.effectiveEditPermission, null)
   assert.equal(report.document.activePage.id, 'start')
@@ -412,4 +412,36 @@ test('puede ejecutarse después de validar sin invalidar el ticket del generador
   assert.equal((await validate(env)).type, 'validated')
   assert.equal((await diagnose(env)).summary.catalogTemplates, 1)
   assert.equal((await generate(env)).type, 'generated')
+})
+
+test('Penpot 2.20: expande los representantes y deduplica la biblioteca local y las variantes', async () => {
+  const env = editor()
+  env.penpot.version = '2.20.0'
+  const local = env.penpot.library.local
+  const components = local.components
+  Object.defineProperty(local, 'components', { get: () => [...new Map(
+    components.map(component => [component.variants.id, component]),
+  ).values()] })
+  env.penpot.library.connected = [{ id: local.id, name: 'Copia conectada', components: [env.buttons.members[0]] }]
+  for (const set of [env.icons, env.buttons]) {
+    set.variants.variantComponents = () => [...set.members, ...set.members]
+  }
+  const { catalog: resources } = await catalog(env)
+  assert.equal(resources.templates.length, 1)
+  assert.match(resources.templates[0].label, /^Comic Shop · Navegación \/ Botón$/)
+  const sets = (await diagnose(env)).variantSets
+  assert.equal(sets.find(set => set.normalizedPath === 'iconos/navegacion').combinations.length, 12)
+  assert.equal(sets.find(set => set.normalizedPath === 'navegacion/boton').combinations.length, 18)
+  assert.equal((await validate(env)).type, 'validated')
+  assert.equal((await generate(env)).type, 'generated')
+  assert.equal(env.icons.members.length, 18)
+  assert.equal(env.buttons.members.length, 27)
+  assert.match((await validate(env, { name: 'Inicio' })).message, /Ya existe/)
+  const original = [...env.shapes.values()]
+  const createSvg = env.penpot.createShapeFromSvg
+  let imports = 0
+  env.penpot.createShapeFromSvg = () => ++imports === 2 ? null : createSvg()
+  assert.equal((await validate(env, { name: 'Buscar' })).type, 'validated')
+  assert.match((await generate(env)).message, /importar el SVG/)
+  assert.deepEqual([...env.shapes.values()], original)
 })

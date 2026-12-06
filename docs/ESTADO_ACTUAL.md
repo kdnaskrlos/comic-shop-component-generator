@@ -4,13 +4,19 @@
 - Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.2`. El código inicial fue publicado en `f79ced5`.
 - v0.1.2 publicada en GitHub Pages desde `cfdc07c`, commit de integración del [PR #2](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/2).
 
+## Corrección v0.1.3 en revisión
+
+- El diagnóstico real de Penpot 2.20.0 confirmó que `Library.components` solo enumera un representante por conjunto y que `library.connected` repite la biblioteca local.
+- El catálogo prioriza la biblioteca local al deduplicar por ID y expande los representantes con `Variants.variantComponents()`. Deduplica variantes por ID antes de aplicar los filtros existentes. La limpieza consulta la pertenencia al conjunto mediante la misma API.
+- Compilación y 11 pruebas aprobadas. La regresión reprodujo el fallo anterior y verificó el reconocimiento de 12 iconos y 18 botones, la generación y la limpieza de un lote parcial. Queda la comprobación de la corrección en Penpot real. GitHub Pages sigue en v0.1.2.
+
 ## Iteración de diagnóstico v0.1.2
 
 - El [workflow de GitHub Pages #47604553517](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47604553517) completó con éxito la compilación, las pruebas y el despliegue. Las diez pruebas también pasaron en la compilación local de `cfdc07c`.
 - Los diez archivos publicados, la raíz y el manifiesto con parámetro de versión devolvieron HTTP 200 sin autenticación y coincidieron byte por byte con la compilación local.
 - Evidencia reportada por el propietario. Tras reinstalar v0.1.1 y limpiar la caché, Penpot sigue mostrando «Sin conjuntos compatibles». Funcionan la instalación, los SVG, la vista previa de iconos y los tres tokens por defecto. Se reportan 12 variantes nativas de iconos y 18 de botones que se pueden intercambiar manualmente.
 - Implementado un informe local de solo lectura. Compara biblioteca, páginas, contenedores, `Variants.properties`, `variantComponents()`, `variantProps`, capas e instancias y el resultado de los filtros actuales. Captura errores por operación y registra los permisos efectivos como desconocidos.
-- Evidencia directa. TypeScript y compilación aprobados, diez pruebas automatizadas aprobadas, comprobación de copia y descarga en Chromium con Penpot simulado. La causa del fallo en el documento real sigue pendiente de su JSON.
+- Evidencia directa. TypeScript y compilación aprobados, diez pruebas automatizadas aprobadas, comprobación de copia y descarga en Chromium con Penpot simulado. El diagnóstico real permitió identificar la causa registrada arriba.
 
 ## Alcance
 
@@ -42,4 +48,4 @@ Cierra el plugin. Para una prueba sin caché previa, abre Penpot en una ventana 
 
 ## Siguiente paso
 
-Ejecutar el diagnóstico de v0.1.2 en el documento real y compartir el JSON revisado para analizar la causa del fallo de detección.
+Revisar la v0.1.3 y confirmar en Penpot 2.20.0 que los conjuntos originales aparecen y contienen 12 iconos y 18 botones.

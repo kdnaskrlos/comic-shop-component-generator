@@ -2,7 +2,7 @@
 
 ## Estado y objetivo
 
-La v0.1.1 está publicada y el propietario reportó que el catálogo sigue mostrando «Sin conjuntos compatibles». Penpot permite intercambiar las variantes manualmente. La v0.1.2 recoge evidencia en el documento real antes de ajustar la detección.
+La v0.1.2 está publicada. El diagnóstico real de Penpot 2.20.0 mostró un representante por conjunto en `Library.components` y la biblioteca local repetida en `library.connected`. La v0.1.3 prioriza la biblioteca local y usa los miembros únicos de `Variants.variantComponents()` antes de aplicar los mismos filtros.
 
 | Recurso reportado | Página | Inventario esperado |
 | --- | --- | --- |
@@ -24,7 +24,6 @@ El código oficial de Penpot 2.18.0 obtiene `Variants.properties` de un agregado
 
 ## Aceptación y continuidad
 
-1. Revisar el PR de v0.1.2. La comprobación local cubre TypeScript, compilación, diez pruebas y exportación en Chromium con un host simulado.
-2. Una vez aprobada una compilación de prueba, ejecutar **Diagnóstico de recursos** dentro del documento real. Revisar y compartir el JSON por el canal acordado.
-3. Comparar primero `catalog`, `errors`, el inventario de `libraries`, las páginas y `variantSets`. Identificar la primera diferencia con evidencia antes de proponer un cambio en los filtros.
-4. Verificar después la ampliación en una copia editable con los conjuntos y tokens reales.
+1. Revisar el PR de v0.1.3. La regresión confirmó el reconocimiento de 12 iconos y 18 botones con el inventario observado.
+2. Tras aprobar una compilación de prueba, verificar el selector y comparar el catálogo y las combinaciones del informe con el JSON anterior.
+3. Verificar la ampliación en una copia editable con los conjuntos y tokens reales.
