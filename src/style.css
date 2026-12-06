@@ -88,6 +88,16 @@ details[open] .chevron { transform: rotate(180deg); }
 #token-fields label { margin: 0; font-size: 11px; }
 #token-fields select { margin-top: 4px; height: 34px; font-size: 12px; }
 
+.plugin-version { margin-left: 5px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.diagnostic-actions { display: flex; flex-wrap: wrap; gap: 0 14px; }
+.diagnostic-actions button:disabled { color: var(--muted); cursor: default; }
+#diagnostic-summary { margin-top: 8px; }
+#diagnostic-summary dl { margin: 0; }
+#diagnostic-summary dt { font-weight: 750; }
+#diagnostic-summary dd { margin: 0 0 6px; overflow-wrap: anywhere; }
+#diagnostic-summary ul { max-height: 220px; overflow: auto; padding-left: 16px; }
+#diagnostic-text { width: 100%; min-height: 100px; margin-top: 6px; resize: vertical; }
+
 footer { padding: 10px 22px 16px; border-top: 1px solid var(--border); background: #fcfbf9; }
 #status { min-height: 18px; line-height: 1.45; color: var(--muted); font-size: 11px; margin-bottom: 8px; }
 #status[data-tone='error'] { color: #912d15; font-weight: 650; }

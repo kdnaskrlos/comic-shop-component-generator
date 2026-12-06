@@ -1,5 +1,11 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-06 — Diagnóstico de recursos v0.1.2
+
+- El propietario confirmó que v0.1.1 seguía sin detectar las plantillas después de reinstalarla. Se añadió un diagnóstico de solo lectura con resumen, copia y JSON para comparar los datos reales con los filtros existentes.
+- Verificado con diez pruebas automatizadas y Chromium simulado. Se mantuvieron las cinco pruebas de regresión de v0.1.1. La causa en el documento real queda por confirmar.
+- La rama `fix/v0.1.2-diagnostics` pasa a revisión. La versión publicada continúa siendo v0.1.1.
+
 ## 2026-12-06 — v0.1.1 publicada para pruebas controladas
 
 - Se integró el [PR #1](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/1) en `66b9b2f`. El [workflow #47602818614](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47602818614) completó compilación, pruebas y despliegue. La revisión integrada pasó cinco pruebas en local.

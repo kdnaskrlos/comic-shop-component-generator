@@ -5,10 +5,10 @@ import {
 } from './model'
 import { colorize } from './paint'
 
-const iconPath = 'iconos/navegacion'
-const buttonPath = 'navegacion/boton'
+export const iconPath = 'iconos/navegacion'
+export const buttonPath = 'navegacion/boton'
 
-interface VariantSet {
+export interface VariantSet {
   id: string
   path: string
   library: string
@@ -94,12 +94,12 @@ function variantSets(): VariantSet[] {
   return [...sets.values()]
 }
 
-function hasProperties(set: VariantSet, required: string[]): boolean {
+export function hasProperties(set: VariantSet, required: string[]): boolean {
   const names = set.metadata.properties.map(key)
   return names.length === required.length && required.every(name => names.includes(name))
 }
 
-function buttonTemplates(sets: VariantSet[]): Template[] {
+export function buttonTemplates(sets: VariantSet[]): Template[] {
   const templates: Template[] = []
   for (const set of sets) {
     if (!hasProperties(set, ['icono', 'estado', 'formato'])) continue
@@ -146,11 +146,11 @@ export function readCatalog(): Catalog {
   }
 }
 
-function instanceHeads(shape: Shape): Shape[] {
+export function instanceHeads(shape: Shape): Shape[] {
   return children(shape).flatMap(child => child.isComponentHead() && child.isComponentCopyInstance() ? [child] : instanceHeads(child))
 }
 
-function pickSlot(shape: Shape, iconSet: VariantSet, icon: string): Shape | undefined {
+export function pickSlot(shape: Shape, iconSet: VariantSet, icon: string): Shape | undefined {
   const heads = instanceHeads(shape)
   const linked = heads.filter(head => {
     const component = head.component()
@@ -171,7 +171,7 @@ function pickSlot(shape: Shape, iconSet: VariantSet, icon: string): Shape | unde
   return sized.length === 1 ? sized[0] : undefined
 }
 
-function labelsIn(shape: Shape, slotId: string | undefined, sourceName: string): Text[] {
+export function labelsIn(shape: Shape, slotId: string | undefined, sourceName: string): Text[] {
   function collect(child: Shape): Text[] {
     if (child.id === slotId) return []
     return child.type === 'text' ? [child] : children(child).flatMap(collect)
@@ -213,7 +213,7 @@ function iconAppearance(slot: Shape | undefined, index: number): { style: IconSt
   }
 }
 
-function templateFamily(template: Template, iconSet: VariantSet | undefined) {
+export function templateFamily(template: Template, iconSet: VariantSet | undefined) {
   const families = template.families.map(family => family.map((component, index) => {
     const shape = component.mainInstance()
     if (shape?.type !== 'board') return undefined
@@ -250,6 +250,13 @@ function templateSamples(template: Template, iconSet?: VariantSet): Partial<Reco
     }
   })
   return samples
+}
+
+export function hasMixedTextStyle(label: Text): boolean {
+  return [
+    label.fontId, label.fontFamily, label.fontVariantId, label.fontSize, label.fontWeight, label.fontStyle,
+    label.lineHeight, label.letterSpacing, label.textTransform, label.textDecoration, label.direction, label.align, label.fills,
+  ].includes('mixed')
 }
 
 export function preflight(draft: Draft): Plan {
@@ -307,10 +314,7 @@ export function preflight(draft: Draft): Plan {
       throw new Error(`No se pudo identificar la etiqueta de ${format} / ${state} en la plantilla.`)
     }
     // Penpot conserva el estilo del primer tramo al cambiar characters. Evita aplanar etiquetas con estilos mixtos.
-    if (labels.some(label => [
-      label.fontId, label.fontFamily, label.fontVariantId, label.fontSize, label.fontWeight, label.fontStyle,
-      label.lineHeight, label.letterSpacing, label.textTransform, label.textDecoration, label.direction, label.align, label.fills,
-    ].includes('mixed'))) {
+    if (labels.some(hasMixedTextStyle)) {
       throw new Error('Una etiqueta de la plantilla tiene estilos mixtos. Usa una etiqueta con estilo uniforme para conservar su formato.')
     }
     return { component, page: buttonPage, slotComponentId: slot?.component()?.id, style, color, labelCount: labels.length }

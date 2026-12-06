@@ -27,6 +27,7 @@ function editor({ failSvg = 0, failSwap = false, omitSelection = false, failAfte
   function page(id, name) {
     return {
       id, name, root: { children: [], pageId: id },
+      findShapes: ({ type }) => [...shapes.values()].filter(shape => shape.pageId === id && shape.type === type),
       getShapeById: shapeId => shapes.get(shapeId)?.pageId === id ? shapes.get(shapeId) : null,
     }
   }
@@ -46,7 +47,9 @@ function editor({ failSvg = 0, failSwap = false, omitSelection = false, failAfte
         child.parent = this
       },
       isComponentCopyInstance() { return !!this.source },
-      isComponentHead() { return !!this.source },
+      isComponentHead() { return !!this.source || !!this.main },
+      isComponentMainInstance() { return !!this.main },
+      isVariantContainer() { return !!this.variants },
       component() { return this.source },
       applyToken(token, properties) { applied.push({ id: this.id, token: token.name, properties }) },
       swapComponent(target) {
@@ -82,10 +85,12 @@ function editor({ failSvg = 0, failSwap = false, omitSelection = false, failAfte
       // Penpot 2.18 exposes this aggregate as an unordered set.
       properties: [...order].reverse(),
       variantComponents: () => [...members],
+      currentValues: name => [...new Set(members.map(member => member.variantProps[name]))],
     }
+    container.variants = variants
     function component(board, values) {
       const entry = {
-        id: String(++nextId), name: path.split(' / ').at(-1), path: path.split(' / ').slice(0, -1).join(' / '),
+        id: String(++nextId), libraryId: library.id, name: path.split(' / ').at(-1), path: path.split(' / ').slice(0, -1).join(' / '),
         mainInstance: () => board,
         values: Object.fromEntries(order.map(property => [property, values[property]])),
         variants,
@@ -109,6 +114,7 @@ function editor({ failSvg = 0, failSwap = false, omitSelection = false, failAfte
           board.remove()
         },
       }
+      board.main = entry
       members.push(entry)
       library.components.push(entry)
       return entry
@@ -120,7 +126,7 @@ function editor({ failSvg = 0, failSwap = false, omitSelection = false, failAfte
   }
 
   const penpot = {
-    currentPage: start, currentFile: { id: local.id, name: 'Prueba', pages: [start, iconPage, buttonPage] },
+    version: '2.18.0-simulado', currentPage: start, currentFile: { id: local.id, name: 'Prueba', pages: [start, iconPage, buttonPage] },
     selection: [], library: { local, connected: connected ? [shared] : [] },
     async openPage(page) { visits.push(page.id); this.currentPage = page; this.selection = [] },
     history: { undoBlockBegin: () => ++undoCount, undoBlockFinish: () => --undoCount },
@@ -164,7 +170,7 @@ function editor({ failSvg = 0, failSwap = false, omitSelection = false, failAfte
   }
   runInNewContext(bundle, { penpot, setTimeout, Error })
   return {
-    penpot, icons, buttons, applied, visits, shapes, other,
+    penpot, icons, buttons, applied, visits, shapes, other, shape,
     undoCount: () => undoCount,
     send: async message => { await handler(message); return replies.at(-1) },
   }
@@ -295,4 +301,115 @@ test('reconoce una copia sin selección y la retira si Penpot interrumpe addVari
   assert.equal(interrupted.icons.members.length, 12)
   assert.equal(interrupted.buttons.members.length, 18)
   assert.equal(interrupted.undoCount(), 0)
+})
+
+const diagnose = async env => {
+  const reply = await env.send({ type: 'diagnose', id: 90 })
+  assert.equal(reply.type, 'diagnostic', reply.message)
+  return JSON.parse(JSON.stringify(reply.report))
+}
+
+const auditedButtons = report => report.variantSets.find(set => set.normalizedPath === 'navegacion/boton')
+
+test('diagnostica el catálogo, las dos páginas, los vínculos y los textos ocultos sin escribir', async () => {
+  const env = editor()
+  const start = env.penpot.currentPage
+  const original = [...env.shapes.values()].map(shape => [shape.id, shape.name, shape.characters, shape.children.map(child => child.id)])
+  const selection = env.penpot.selection
+  const local = env.penpot.library.local
+  Object.freeze(local.tokens.sets)
+  Object.defineProperty(env.penpot, 'selection', { get: () => selection, set: () => assert.fail('selección modificada') })
+  env.penpot.openPage = () => assert.fail('página modificada')
+  env.penpot.createShapeFromSvg = () => assert.fail('SVG importado')
+  env.penpot.history.undoBlockBegin = () => assert.fail('transacción iniciada')
+  for (const component of local.components) {
+    component.addVariant = component.remove = component.setVariantProperty = () => assert.fail('variante modificada')
+  }
+  const report = await diagnose(env)
+  assert.equal(report.pluginVersion, 'v0.1.2')
+  assert.equal(report.api.penpotVersion, '2.18.0-simulado')
+  assert.equal(report.api.effectiveEditPermission, null)
+  assert.equal(report.document.activePage.id, 'start')
+  assert.equal(report.summary.localComponents, 31)
+  const buttons = auditedButtons(report)
+  assert.equal(buttons.pagesInCurrentFile[0].id, 'buttons')
+  assert.equal(buttons.variantCount, 18)
+  assert.equal(buttons.apiVariantCount, 18)
+  assert.deepEqual(buttons.properties.apiOrder, ['Icono', 'Estado', 'Formato'])
+  assert.deepEqual(buttons.combinations[0].properties.order, ['Formato', 'Estado', 'Icono'])
+  assert.deepEqual(buttons.properties.entries[0].values.map(entry => entry.original), ['Inicio', 'Avisos'])
+  assert.equal(buttons.compatibility.inCatalog, true)
+  assert.equal(buttons.compatibility.families.filter(family => family.complete).length, 2)
+  const compact = buttons.combinations.find(combination => combination.format === 'compacto')
+  assert.equal(compact.labels[0].hidden, true)
+  const source = report.libraries[0].components.find(component => component.id === compact.componentId)
+  const group = source.mainInstance.layers.children.find(shape => shape.type === 'group')
+  assert.equal(group.children[0].isComponentHead, true)
+  assert.equal(group.children[0].isComponentCopyInstance, true)
+  assert.equal(group.children[0].linkedComponent.setId, env.icons.container.id)
+  assert.equal(group.children[0].linkedComponent.variantProps.available, true)
+  assert.equal(source.mainInstance.layers.children.find(shape => shape.type === 'text').effectivelyHidden, true)
+  assert.equal(report.errors.length, 0)
+  assert.equal(env.penpot.currentPage, start)
+  assert.deepEqual([...env.shapes.values()].map(shape => [shape.id, shape.name, shape.characters, shape.children.map(child => child.id)]), original)
+  assert.deepEqual(env.applied, [])
+  assert.deepEqual(env.visits, [])
+})
+
+test('distingue propiedades inesperadas, combinaciones faltantes y metadatos ausentes', async () => {
+  const env = editor()
+  env.buttons.variants.properties = ['Icono', 'Estado', 'Orientación']
+  env.buttons.members[0].values.Estado = 'Indefinido'
+  const missing = env.buttons.members[1]
+  missing.variants = null
+  env.buttons.members[2].isVariant = () => false
+  const report = await diagnose(env)
+  const buttons = auditedButtons(report)
+  assert.deepEqual(buttons.compatibility.missingProperties, ['formato'])
+  assert.deepEqual(buttons.compatibility.unexpectedProperties, ['Orientación'])
+  assert.equal(buttons.compatibility.schemaMatches, false)
+  assert.equal(buttons.compatibility.inCatalog, false)
+  assert.equal(buttons.combinations.find(record => record.state === 'indefinido').stateRecognized, false)
+  assert.ok(buttons.compatibility.families.find(family => family.icon === 'inicio').missing.includes('movil:activo'))
+  assert.equal(buttons.apiVariantCount, 18)
+  assert.equal(buttons.variantCount, 16)
+  assert.equal(report.libraries[0].components.find(component => component.id === missing.id).catalogGate, 'variants no disponible')
+})
+
+test('registra fallos aislados de la API, redacta datos y conserva la biblioteca conectada', async () => {
+  const env = editor({ connected: true })
+  env.buttons.variants.currentValues = () => { throw new Error('denegado authorization=tokenprivado https://ejemplo.test/?key=secreto') }
+  Object.defineProperty(env.buttons.members[0], 'variantProps', { get: () => { throw new Error('fallo variantProps') } })
+  const label = env.buttons.members[1].mainInstance().children[0]
+  label.characters = 'Contacta contacto@ejemplo.test o envía token=privado'
+  const report = await diagnose(env)
+  assert.equal(report.summary.connectedComponents, 18)
+  assert.equal(auditedButtons(report).compatibility.editing.connectedLibrary, true)
+  assert.equal(report.catalog, null)
+  assert.ok(report.errors.some(error => error.operation === 'readCatalog()'))
+  assert.ok(report.errors.some(error => error.operation.startsWith('Variants.currentValues(')))
+  assert.ok(report.errors.some(error => error.operation === 'variantProps'))
+  assert.ok(report.libraries[0].components.length)
+  assert.doesNotMatch(JSON.stringify(report), /contacto@ejemplo|tokenprivado|token=privado|key=secreto/)
+})
+
+test('encuentra contenedores visibles en páginas aunque falten sus componentes en la biblioteca', async () => {
+  const env = editor()
+  const library = env.penpot.library.local
+  library.components = library.components.filter(component => !env.buttons.members.includes(component))
+  const report = await diagnose(env)
+  const buttons = auditedButtons(report)
+  assert.ok(buttons.discoveries.some(source => source.startsWith('Page.findShapes')))
+  assert.equal(buttons.variantCount, 0)
+  assert.equal(buttons.apiVariantCount, 18)
+  assert.equal(buttons.variantComponents.outsideLibraryInventory.length, 18)
+  assert.equal(buttons.compatibility.inCatalog, false)
+  assert.match(buttons.compatibility.reasons[0], /Ningún componente de Library.components/)
+})
+
+test('puede ejecutarse después de validar sin invalidar el ticket del generador', async () => {
+  const env = editor()
+  assert.equal((await validate(env)).type, 'validated')
+  assert.equal((await diagnose(env)).summary.catalogTemplates, 1)
+  assert.equal((await generate(env)).type, 'generated')
 })

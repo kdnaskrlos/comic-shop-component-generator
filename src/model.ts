@@ -1,3 +1,7 @@
+import { version } from '../package.json'
+import type { DiagnosticReport } from './diagnostics'
+
+export const pluginVersion = `v${version}`
 export const pluginName = 'Comic Shop — Component Generator'
 export const iconSize = 24
 export const maxSvgBytes = 256 * 1024
@@ -49,11 +53,13 @@ export interface Catalog {
 
 export type Request =
   | { type: 'catalog'; id: number }
+  | { type: 'diagnose'; id: number }
   | { type: 'validate'; id: number; draft: Draft }
   | { type: 'generate'; id: number; ticket: number }
 
 export type Reply =
   | { type: 'catalog'; id: number; catalog: Catalog }
+  | { type: 'diagnostic'; id: number; report: DiagnosticReport }
   | { type: 'validated'; id: number; iconSet: string; buttonSet: string }
   | { type: 'generated'; id: number }
   | { type: 'error'; id: number; message: string }

@@ -25,6 +25,16 @@ El nombre se añade como un valor de **Icono** en los conjuntos existentes y sus
 - El plugin identifica la instancia por su vínculo a `Iconos / Navegación`. Si el vínculo apunta a otra fuente, intenta resolver una instancia única por sus metadatos, su nombre o sus dimensiones. Conserva el estilo y el color de la variante vinculada cuando los reconoce. Si quedan varias candidatas indistinguibles o el botón solo contiene trazados sin una instancia identificable, la validación detiene el lote antes de escribir. También comprueba que cada botón tenga una etiqueta identificable de estilo uniforme.
 - Las bibliotecas conectadas se identifican en el catálogo. Para añadir variantes, abre el archivo que contiene los dos conjuntos originales.
 
+## Diagnóstico de recursos en v0.1.2
+
+1. Abre la compilación v0.1.2 en el archivo que contiene los dos conjuntos. Comprueba la versión en el encabezado.
+2. Abre **Diagnóstico de recursos** y pulsa **Ejecutar diagnóstico**. Puedes hacerlo aunque el selector de plantillas esté vacío y sin cargar SVG.
+3. Revisa el resumen y pulsa **Descargar diagnóstico JSON** o **Copiar diagnóstico**. Si Penpot limita el portapapeles, el panel permite seleccionar el informe para copiarlo a mano.
+
+El informe contrasta el inventario local y conectado, los Boards que la API reconoce como conjuntos, las respuestas de `Variants` y los filtros del catálogo. Los árboles muestran los vínculos y textos de variantes, incluidos los ocultos. La consulta conserva la página, selección, componentes y tokens. La descarga y el portapapeles operan en el navegador. El JSON contiene nombres, identificadores internos y texto de la biblioteca. Revisa el archivo antes de compartirlo.
+
+En la API pública, la pertenencia a la biblioteca local no demuestra que la sesión tenga permiso efectivo de edición. Las páginas de bibliotecas conectadas también pueden quedar sin identificar. Consulta [el plan maestro](docs/PLAN_MAESTRO.md) para el alcance de esta versión y el procedimiento de análisis.
+
 ## Desarrollo y publicación
 
 Requiere Node.js 22.12 o posterior. En este repositorio, el flujo de GitHub Pages utiliza Node.js 24.
