@@ -12,7 +12,7 @@ const formats = ['Móvil', 'Compacto', 'Extendido']
 const iconMatrix = styles.flatMap(Estilo => colors.map(Color => ({ Estilo, Color })))
 const buttonMatrix = formats.flatMap(Formato => states.map(Estado => ({ Estado, Formato })))
 
-function editor({ failSvg = 0, failSwap = false, ambiguousSlots = false, connected = false } = {}) {
+function editor({ failSvg = 0, failSwap = false, omitSelection = false, failAfterAdd = false, ambiguousSlots = false, connected = false } = {}) {
   let nextId = 0
   let imports = 0
   let handler
@@ -36,7 +36,7 @@ function editor({ failSvg = 0, failSwap = false, ambiguousSlots = false, connect
 
   function shape(type, parent = penpot.currentPage.root) {
     const item = {
-      id: String(++nextId), pageId: parent.pageId, name: '', type, children: [], parent, width: 24, height: 24,
+      id: String(++nextId), pageId: parent.pageId, name: '', x: 0, y: 0, type, children: [], parent, width: 24, height: 24,
       fills: [], strokes: [], tokens: {},
       resize(width, height) { this.width = width; this.height = height },
       appendChild(child) {
@@ -68,7 +68,7 @@ function editor({ failSvg = 0, failSwap = false, ambiguousSlots = false, connect
 
   function clone(original, parent) {
     const copy = shape(original.type, parent)
-    for (const prop of ['name', 'width', 'height', 'source', 'fills', 'strokes', 'text']) copy[prop] = original[prop]
+    for (const prop of ['name', 'width', 'height', 'source', 'fills', 'strokes', 'characters', 'hidden', 'fontFamily', 'fontSize', 'fontWeight', 'align', 'verticalAlign', 'tokens', 'borderRadius']) copy[prop] = original[prop]
     for (const child of original.children) clone(child, copy)
     return copy
   }
@@ -97,9 +97,11 @@ function editor({ failSvg = 0, failSwap = false, ambiguousSlots = false, connect
         },
         addVariant() {
           assert.equal(penpot.currentPage.id, targetPage.id)
+          container.width += board.width + 20
           const copy = clone(board, container)
           component(copy, { ...this.values, [order.at(-1)]: `Value ${nextId}` })
-          penpot.selection = [copy]
+          if (!omitSelection) penpot.selection = [copy]
+          if (failAfterAdd) throw new Error('Penpot interrumpió addVariant después de crear la variante.')
         },
         remove() {
           members.splice(members.indexOf(this), 1)
@@ -146,8 +148,12 @@ function editor({ failSvg = 0, failSwap = false, ambiguousSlots = false, connect
       const member = buttons.add({ Icono, ...values })
       const board = member.mainInstance()
       board.width = 148 + index
+      board.height = 40 + index
+      board.borderRadius = 8
+      board.fills = [{ fillColor: index === 0 ? '#23aee0' : '#822dcc' }]
       const label = shape('text', board)
-      label.text = 'Etiqueta del sistema'
+      Object.assign(label, { characters: Icono, hidden: values.Formato === 'Compacto', fontFamily: 'Inter', fontSize: '14',
+        fontWeight: '700', align: 'left', verticalAlign: 'center', tokens: { fill: 'color.etiqueta' }, fills: [{ fillColor: '#ffffff' }] })
       const slot = shape('board', shape('group', board))
       slot.name = 'Gráfico interior'
       slot.source = sources[index % sources.length]
@@ -193,6 +199,10 @@ test('detecta un conjunto de 18 variantes y amplía sus dos contenedores nativos
   assert.equal(discovered.templates.length, 1)
   assert.match(discovered.templates[0].label, /Navegación \/ Botón/)
   assert.equal(discovered.preferredTemplateId, discovered.templates[0].id)
+  const samples = discovered.templates[0].samples
+  assert.equal(samples['movil:activo'].background, '#23aee0')
+  assert.equal(samples['extendido:activo'].background, '#822dcc')
+  assert.equal(samples['compacto:activo'].label, null)
   assert.equal((await validate(env, { tokens: { Negro: token.name } })).type, 'validated')
   assert.deepEqual(env.visits, [])
   assert.equal((await generate(env)).type, 'generated')
@@ -213,8 +223,15 @@ test('detecta un conjunto de 18 variantes y amplía sus dos contenedores nativos
     assert.ok(icons.includes(slot.source))
     assert.equal(slot.source.values.Estilo, iconMatrix[index % iconMatrix.length].Estilo)
     assert.equal(slot.source.values.Color, iconMatrix[index % iconMatrix.length].Color)
-    assert.equal(board.children.find(child => child.type === 'text').text, 'Etiqueta del sistema')
-    assert.equal(board.width, 148 + index)
+    assert.deepEqual([slot.width, slot.height], [24, 24])
+    const label = board.children.find(child => child.type === 'text')
+    const original = originalButtons[index].mainInstance().children.find(child => child.type === 'text')
+    assert.equal(label.characters, 'Carrito')
+    assert.equal(original.characters, 'Inicio')
+    for (const property of ['hidden', 'fontFamily', 'fontSize', 'fontWeight', 'align', 'verticalAlign', 'tokens', 'fills']) {
+      assert.deepEqual(label[property], original[property])
+    }
+    assert.deepEqual([board.width, board.height], [148 + index, 40 + index])
   }
   assert.deepEqual(env.visits, ['icons', 'buttons', 'start'])
   assert.equal(env.penpot.selection[0], env.other)
@@ -258,6 +275,24 @@ test('retira las nuevas variantes de ambos conjuntos si falla la sustitución en
   assert.deepEqual([...env.shapes.values()], originals)
   assert.equal(env.buttons.members.length, 18)
   assert.equal(env.icons.members.length, 12)
-  assert.deepEqual(env.visits, ['icons', 'buttons', 'icons', 'start'])
+  assert.equal(env.icons.container.width, 24)
+  assert.equal(env.buttons.container.width, 24)
+  assert.equal(env.penpot.currentPage.id, 'start')
   assert.equal(env.undoCount(), 0)
+})
+
+test('reconoce una copia sin selección y la retira si Penpot interrumpe addVariant después de escribir', async () => {
+  const unselected = editor({ omitSelection: true })
+  assert.equal((await validate(unselected)).type, 'validated')
+  assert.equal((await generate(unselected)).type, 'generated')
+  assert.equal(unselected.buttons.members.length, 27)
+  const interrupted = editor({ omitSelection: true, failAfterAdd: true })
+  const originals = [...interrupted.shapes.values()]
+  assert.equal((await validate(interrupted)).type, 'validated')
+  assert.match((await generate(interrupted)).message, /interrumpió addVariant/)
+  assert.deepEqual([...interrupted.shapes.values()], originals)
+  assert.equal(interrupted.icons.container.width, 24)
+  assert.equal(interrupted.icons.members.length, 12)
+  assert.equal(interrupted.buttons.members.length, 18)
+  assert.equal(interrupted.undoCount(), 0)
 })

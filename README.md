@@ -10,7 +10,7 @@ En el gestor de plugins de Penpot, instala el plugin con la URL del `manifest.js
 2. Revisa las dos matrices. Abre **Recursos de Penpot** para elegir el conjunto de botones y, si corresponde, asignar tokens de color activos a los iconos.
 3. Pulsa **Validar archivos**. Si la revisión confirma el destino y los recursos, pulsa **Generar variantes**.
 
-El nombre se añade como un valor de **Icono** en los conjuntos existentes. La validación rechaza nombres presentes en cualquiera de los dos destinos y se repite al generar. Penpot puede abrir las páginas de los conjuntos y vuelve a la página inicial al terminar.
+El nombre se añade como un valor de **Icono** en los conjuntos existentes y sustituye el texto de las etiquetas de los nueve botones, incluidas las ocultas. Penpot conserva el estilo uniforme y los tokens, la alineación y la visibilidad de cada etiqueta. La validación rechaza nombres presentes en cualquiera de los dos destinos y se repite al generar. Penpot puede abrir las páginas de los conjuntos y vuelve a la página inicial al terminar.
 
 | Conjunto | Propiedades | Variantes nuevas por icono |
 | --- | --- | --- |
@@ -19,10 +19,10 @@ El nombre se añade como un valor de **Icono** en los conjuntos existentes. La v
 
 ### SVG y recursos de biblioteca
 
-- Cada SVG admite hasta 256 KB y debe tener `viewBox` válido o dimensiones positivas en píxeles. El plugin conserva las proporciones y centra el área original en 24 × 24 px. Usa trazados, formas básicas, grupos y estilos de relleno y trazo. Convierte primero texto, imágenes, filtros, máscaras, degradados y referencias en trazados simples.
-- Los tokens de color provienen de los conjuntos activos del archivo. Puedes vincular un token a cada uno de los tres colores de icono. Los nuevos botones conservan el diseño de las variantes que se duplican.
+- Cada SVG admite hasta 256 KB y debe tener `viewBox` válido o dimensiones positivas en píxeles. El plugin conserva las proporciones y centra el área original en 24 × 24 px. Usa trazados, formas básicas, grupos y estilos de relleno y trazo. El normalizador de CorelDRAW elimina declaraciones de exportación, metadatos y definiciones de estilo, aplica clases simples y conserva los trazados, las transformaciones y las reglas de relleno. Rechaza entidades XML, referencias externas y scripts. Convierte primero texto, imágenes, filtros, máscaras, degradados y referencias en trazados simples.
+- Los tokens de color provienen de los conjuntos activos del archivo. Si están activos, se preseleccionan `color.negro`, `color.blanco` y `nav.icono.inactivo`. Puedes sustituirlos desde el panel. La vista previa de botones muestra el fondo y el texto de cada variante de la plantilla, y distingue el fondo Activo de Móvil de los formatos de escritorio cuando son distintos.
 - El conjunto de botones debe ofrecer las nueve combinaciones de `Estado` y `Formato` para un mismo valor de `Icono`. Las 18 variantes de `Inicio` y `Avisos` se detectan como dos familias dentro de un único conjunto.
-- El plugin identifica la instancia por su vínculo a `Iconos / Navegación`. Si el vínculo apunta a otra fuente, intenta resolver una instancia única por sus metadatos, su nombre o sus dimensiones. Conserva el estilo y el color de la variante vinculada cuando los reconoce. Si quedan varias candidatas indistinguibles o el botón solo contiene trazados sin una instancia identificable, la validación detiene el lote antes de escribir.
+- El plugin identifica la instancia por su vínculo a `Iconos / Navegación`. Si el vínculo apunta a otra fuente, intenta resolver una instancia única por sus metadatos, su nombre o sus dimensiones. Conserva el estilo y el color de la variante vinculada cuando los reconoce. Si quedan varias candidatas indistinguibles o el botón solo contiene trazados sin una instancia identificable, la validación detiene el lote antes de escribir. También comprueba que cada botón tenga una etiqueta identificable de estilo uniforme.
 - Las bibliotecas conectadas se identifican en el catálogo. Para añadir variantes, abre el archivo que contiene los dos conjuntos originales.
 
 ## Desarrollo y publicación

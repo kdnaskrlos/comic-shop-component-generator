@@ -69,7 +69,9 @@ h2 { font-size: 14px; letter-spacing: -0.015em; font-weight: 800; }
 .empty-mark { width: 11px; height: 11px; border-radius: 3px; border: 1px dashed currentColor; color: #837d75; }
 .swatch[data-color='Blanco'] .empty-mark { color: #a6a6a6; }
 .button-sample { min-height: 31px; background: var(--sample-bg); color: var(--sample-text); border: 0; gap: 4px; display: flex; justify-content: center; font-size: 9px; font-weight: 750; }
-.button-sample img { width: 15px; height: 15px; }
+.button-sample { padding-inline: 4px; }
+.button-sample img { width: 15px; height: 15px; flex: none; }
+.sample-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .button-sample .empty-mark { color: inherit; }
 .variant-note { margin: 8px 4px 0; font-size: 11px; color: var(--muted); }
 

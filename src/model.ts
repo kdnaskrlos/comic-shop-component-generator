@@ -12,6 +12,7 @@ export type IconColor = typeof colors[number]
 export type ButtonState = typeof states[number]
 export type ButtonFormat = typeof formats[number]
 
+export const defaultTokens = { Negro: 'color.negro', Blanco: 'color.blanco', Gris: 'nav.icono.inactivo' }
 export const palette = { Negro: '#000000', Blanco: '#ffffff', Gris: '#737373' }
 export const buttonDefaults = {
   Activo: { background: '#171717', icon: 'Blanco', text: '#ffffff' },
@@ -29,11 +30,20 @@ export interface Draft {
   templateId: string
 }
 
+export interface ButtonSample {
+  background: string
+  radius: number
+  style: IconStyle
+  color: IconColor
+  label: { color: string; family: string; weight: string; align: string } | null
+}
+
 export interface Catalog {
   file: string
   page: string
   tokens: string[]
-  templates: { id: string; label: string }[]
+  tokenColors: Record<string, string>
+  templates: { id: string; label: string; samples: Partial<Record<string, ButtonSample>> }[]
   preferredTemplateId: string
 }
 

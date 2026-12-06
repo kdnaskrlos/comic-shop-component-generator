@@ -1,8 +1,8 @@
 import '@fontsource-variable/plus-jakarta-sans'
 import './style.css'
 import {
-  buttonDefaults, colors, formats, maxSvgBytes, palette, states, styles, validateName,
-  type Catalog, type Draft, type IconStyle, type Reply, type Request, type TokenSelection,
+  buttonDefaults, buttonKey, colors, defaultTokens, formats, maxSvgBytes, palette, states, styles, validateName,
+  type Catalog, type Draft, type ButtonFormat, type IconColor, type IconStyle, type Reply, type Request, type TokenSelection,
 } from './model'
 import { colorize } from './paint'
 import { prepareSvg } from './svg'
@@ -31,6 +31,7 @@ let pending: { id: number; type: 'validate' | 'generate' } | undefined
 let catalogId = 0
 let catalogTimer: number | undefined
 let reviewedOutside = false
+let resources: Catalog | undefined
 
 function setStatus(message: string, tone = '') {
   status.textContent = message
@@ -70,7 +71,14 @@ function iconSample(svg: string | undefined, color: string): HTMLElement {
   return empty
 }
 
+function previewColor(color: IconColor): string {
+  const chosen = selectedTokens()[color]
+  const resolved = chosen && resources?.tokenColors?.[chosen]
+  return resolved && !/[<>&"'\\]/.test(resolved) && CSS.supports('color', resolved) ? resolved : palette[color]
+}
+
 function renderPreview() {
+  const samples = resources?.templates.find(item => item.id === template.value)?.samples
   showIcons.setAttribute('aria-pressed', String(tab === 'icons'))
   showButtons.setAttribute('aria-pressed', String(tab === 'buttons'))
   const table = document.createElement('table')
@@ -96,18 +104,30 @@ function renderPreview() {
         const swatch = document.createElement('div')
         swatch.className = 'swatch'
         swatch.dataset.color = color
-        swatch.append(iconSample(files[heading as IconStyle], palette[color]))
+        swatch.append(iconSample(files[heading as IconStyle], previewColor(color)))
         row.insertCell().append(swatch)
       }
     } else {
       for (const state of states) {
-        const style = buttonDefaults[state]
+        const sample = samples?.[buttonKey(heading as ButtonFormat, state)]
+        const fallback = buttonDefaults[state]
         const swatch = document.createElement('div')
         swatch.className = 'swatch button-sample'
-        swatch.style.setProperty('--sample-bg', style.background)
-        swatch.style.setProperty('--sample-text', style.text)
-        swatch.append(iconSample(files.Sólido, palette[style.icon]))
-        if (heading !== 'Móvil') swatch.append('Acción')
+        swatch.style.background = sample?.background ?? fallback.background
+        swatch.style.borderRadius = sample ? `${Math.min(sample.radius, 16)}px` : ''
+        swatch.append(iconSample(files[sample?.style ?? 'Sólido'], previewColor(sample?.color ?? fallback.icon)))
+        if (sample ? sample.label : heading !== 'Móvil') {
+          const label = document.createElement('span')
+          label.className = 'sample-label'
+          label.textContent = nameInput.value.trim() || 'Acción'
+          label.style.color = sample?.label?.color ?? fallback.text
+          const family = sample?.label?.family
+          if (family && family !== 'mixed') label.style.fontFamily = `${JSON.stringify(family)}, sans-serif`
+          label.style.fontWeight = sample?.label?.weight ?? ''
+          if (sample?.label?.align === 'left') swatch.style.justifyContent = 'flex-start'
+          if (sample?.label?.align === 'right') swatch.style.justifyContent = 'flex-end'
+          swatch.append(label)
+        }
         row.insertCell().append(swatch)
       }
     }
@@ -116,7 +136,7 @@ function renderPreview() {
   if (tab === 'buttons' || Object.keys(selectedTokens()).length) {
     const note = document.createElement('p')
     note.className = 'variant-note'
-    note.textContent = tab === 'buttons' ? 'Muestra orientativa. Los botones conservarán el diseño de la plantilla.' : 'Penpot aplicará los tokens seleccionados.'
+    note.textContent = tab === 'buttons' ? (samples ? 'Colores y etiquetas de la plantilla seleccionada.' : 'Selecciona una plantilla para ver sus colores.') : 'Penpot aplicará los tokens seleccionados.'
     preview.append(note)
   }
 }
@@ -179,7 +199,8 @@ function selectedTokens(): TokenSelection {
 
 function applyCatalog(catalog: Catalog) {
   const priorTemplate = template.value
-  const priorTokens = selectedTokens()
+  const priorTokens = new Map([...tokenFields.querySelectorAll<HTMLSelectElement>('select')].map(select => [select.dataset.token, select.value]))
+  resources = catalog
   libraryStatus.textContent = `${catalog.file} · ${catalog.page}`
   template.replaceChildren(new Option(catalog.templates.length ? 'Selecciona un conjunto' : 'Sin conjuntos compatibles', ''), ...catalog.templates.map(item => new Option(item.label, item.id)))
   template.value = catalog.templates.some(item => item.id === priorTemplate) ? priorTemplate : catalog.preferredTemplateId
@@ -192,8 +213,9 @@ function applyCatalog(catalog: Catalog) {
       const select = document.createElement('select')
       select.dataset.token = role
       select.append(new Option('Color inicial', ''), ...catalog.tokens.map(token => new Option(token, token)))
-      const prior = priorTokens[role]
-      if (prior && catalog.tokens.includes(prior)) select.value = prior
+      const prior = priorTokens.get(role)
+      const preferred = prior === '' || (prior && catalog.tokens.includes(prior)) ? prior : defaultTokens[role]
+      select.value = catalog.tokens.includes(preferred) ? preferred : ''
       label.append(select)
       tokenFields.append(label)
     }
@@ -249,6 +271,7 @@ window.addEventListener('message', (event: MessageEvent<Reply>) => {
 nameInput.addEventListener('input', () => {
   nameInput.removeAttribute('aria-invalid')
   invalidate()
+  if (tab === 'buttons') renderPreview()
 })
 nameInput.addEventListener('keydown', event => {
   if (event.key === 'Enter' && ticket !== undefined) event.preventDefault()
@@ -269,7 +292,7 @@ form.addEventListener('submit', event => {
     const validated = ticket
     ticket = undefined
     pending = { id: requestId, type: 'generate' }
-    setStatus('Creando los conjuntos de variantes en el lienzo…')
+    setStatus('Añadiendo variantes a los conjuntos…')
     post({ type: 'generate', id: requestId, ticket: validated })
   } else {
     let name: string

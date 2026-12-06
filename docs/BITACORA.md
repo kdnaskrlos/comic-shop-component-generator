@@ -1,5 +1,11 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-06 — Ajustes de revisión de v0.1.1
+
+- Se actualizaron las etiquetas de las nueve variantes, los valores por defecto de tokens, la vista previa por formato y la normalización de SVG de CorelDRAW.
+- Se verificó la detección entre páginas y la limpieza de variantes creadas por `addVariant` sin confirmación de selección. Compilación, cinco pruebas simuladas y comprobaciones en Chromium aprobadas.
+- Cambios en `fix/v0.1.1` para el [PR #1](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/1). La aceptación de v0.1.1 en la biblioteca real sigue pendiente.
+
 ## 2026-12-06 — Ampliación de conjuntos existentes
 
 - Se corrigió el catálogo para agrupar las variantes de botón por Icono, Estado y Formato. Se añaden 6 iconos y 9 botones en sus contenedores existentes mediante la API oficial.

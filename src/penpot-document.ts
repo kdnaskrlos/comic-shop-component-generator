@@ -1,7 +1,7 @@
-import type { Board, Group, LibraryVariantComponent, Page, Shape, TokenColor, Variants } from '@penpot/plugin-types'
+import type { Board, Fill, Group, LibraryVariantComponent, Page, Shape, Text, TokenColor, Variants } from '@penpot/plugin-types'
 import {
   buttonDefaults, buttonKey, buttonVariants, colors, iconSize, iconVariants, key, maxSvgBytes, palette, pathKey,
-  styles, validateName, type Catalog, type Draft, type IconColor, type IconStyle,
+  styles, validateName, type ButtonSample, type Catalog, type Draft, type IconColor, type IconStyle,
 } from './model'
 import { colorize } from './paint'
 
@@ -35,6 +35,7 @@ interface ButtonSeed extends Seed {
   slotComponentId: string | undefined
   style: IconStyle
   color: IconColor
+  labelCount: number
 }
 
 interface Plan {
@@ -125,14 +126,22 @@ export function readCatalog(): Catalog {
   const file = penpot.currentFile
   const page = penpot.currentPage
   if (!file || !page) throw new Error('Abre un archivo de diseño de Penpot.')
-  const templates = buttonTemplates(variantSets())
+  const sets = variantSets()
+  const templates = buttonTemplates(sets)
+  const icons = sets.filter(set => pathKey(set.path) === iconPath).sort((a, b) => Number(b.local) - Number(a.local))[0]
+  const tokens = activeColors()
   const preferred = templates.find(template => template.local && pathKey(template.path) === buttonPath)
     ?? (templates.length === 1 ? templates[0] : undefined)
   return {
     file: file.name,
     page: page.name,
-    tokens: [...activeColors().keys()].sort((a, b) => a.localeCompare(b, 'es')),
-    templates: templates.map(({ id, path, library, local }) => ({ id, label: `${library} · ${path}${local ? '' : ' (biblioteca conectada)'}` })),
+    tokens: [...tokens.keys()].sort((a, b) => a.localeCompare(b, 'es')),
+    tokenColors: Object.fromEntries([...tokens].map(([name, token]) => [name, token.resolvedValueString ?? ''])),
+    templates: templates.map(template => ({
+      id: template.id,
+      label: `${template.library} · ${template.path}${template.local ? '' : ' (biblioteca conectada)'}`,
+      samples: templateSamples(template, icons),
+    })),
     preferredTemplateId: preferred?.id ?? '',
   }
 }
@@ -160,6 +169,87 @@ function pickSlot(shape: Shape, iconSet: VariantSet, icon: string): Shape | unde
   if (named.length) return named.length === 1 ? named[0] : undefined
   const sized = heads.filter(head => Math.abs(head.width - iconSize) < 0.01 && Math.abs(head.height - iconSize) < 0.01)
   return sized.length === 1 ? sized[0] : undefined
+}
+
+function labelsIn(shape: Shape, slotId: string | undefined, sourceName: string): Text[] {
+  function collect(child: Shape): Text[] {
+    if (child.id === slotId) return []
+    return child.type === 'text' ? [child] : children(child).flatMap(collect)
+  }
+  const texts = children(shape).flatMap(collect)
+  const matching = texts.filter(text => same(text.characters, sourceName) || /^(label|texto|etiqueta|nombre)( |$)/.test(key(text.name)))
+  return matching.length ? matching : texts.length === 1 ? texts : []
+}
+
+function visibleIn(shape: Shape, board: Board): boolean {
+  if (shape.hidden || shape.visible === false || shape.opacity === 0) return false
+  const parent = shape.parent
+  return !parent || parent.id === board.id || visibleIn(parent, board)
+}
+
+function fillColor(fills: Fill[] | 'mixed'): string | undefined {
+  if (!Array.isArray(fills)) return undefined
+  const fill = fills.find(fill => (fill.fillColor || fill.fillColorGradient) && fill.fillOpacity !== 0)
+  if (!fill) return undefined
+  function alpha(hex: string, opacity = 1): string {
+    if (!/^#(?:[\da-f]{3}|[\da-f]{6}|[\da-f]{8})$/i.test(hex)) return 'transparent'
+    const full = hex.length === 4 ? '#' + [...hex.slice(1)].map(digit => digit + digit).join('') : hex
+    const original = full.length === 9 ? parseInt(full.slice(7), 16) / 255 : 1
+    return opacity >= 1 ? full : `${full.slice(0, 7)}${Math.round(Math.max(0, opacity) * original * 255).toString(16).padStart(2, '0')}`
+  }
+  const gradient = fill.fillColorGradient
+  if (!gradient?.stops.length) return fill.fillColor && alpha(fill.fillColor, fill.fillOpacity)
+  const stops = gradient.stops.map(stop => `${alpha(stop.color, (stop.opacity ?? 1) * (fill.fillOpacity ?? 1))} ${stop.offset * 100}%`).join(', ')
+  const angle = Math.atan2(gradient.endX - gradient.startX, gradient.startY - gradient.endY) * 180 / Math.PI
+  return gradient.type === 'linear' ? `linear-gradient(${angle}deg, ${stops})` : `radial-gradient(ellipse at ${gradient.startX * 100}% ${gradient.startY * 100}%, ${stops})`
+}
+
+function iconAppearance(slot: Shape | undefined, index: number): { style: IconStyle; color: IconColor } {
+  const source = slot?.component()
+  const values = source?.isVariant() ? props(source) : undefined
+  return {
+    style: styles.find(value => same(values?.get('estilo'), value)) ?? 'Sólido',
+    color: colors.find(value => same(values?.get('color'), value)) ?? buttonDefaults[buttonVariants[index].state].icon,
+  }
+}
+
+function templateFamily(template: Template, iconSet: VariantSet | undefined) {
+  const families = template.families.map(family => family.map((component, index) => {
+    const shape = component.mainInstance()
+    if (shape?.type !== 'board') return undefined
+    const sourceName = props(component).get('icono') ?? ''
+    const slot = iconSet ? pickSlot(shape, iconSet, sourceName) : undefined
+    return { component, shape, slot, labels: labelsIn(shape, slot?.id, sourceName), ...iconAppearance(slot, index) }
+  }))
+  return families.find(family => family.every(seed => seed?.slot && seed.labels.length))
+    ?? families.find(family => family.every(seed => seed?.slot)) ?? families[0]
+}
+
+function templateSamples(template: Template, iconSet?: VariantSet): Partial<Record<string, ButtonSample>> {
+  const samples: Partial<Record<string, ButtonSample>> = {}
+  templateFamily(template, iconSet).forEach((seed, index) => {
+    if (!seed) return
+    const { shape, labels } = seed
+    const { format, state } = buttonVariants[index]
+    function surfaces(parent: Shape): Shape[] {
+      return children(parent).flatMap(child => child.type === 'group' && !child.isComponentHead() ? surfaces(child) : [child])
+    }
+    const backgroundLayer = surfaces(shape).find(child =>
+      'fills' in child && child.type !== 'text' && !child.isComponentHead() && visibleIn(child, shape)
+      && Math.abs(child.x - shape.x) < 0.5 && Math.abs(child.y - shape.y) < 0.5
+      && Math.abs(child.width - shape.width) < 0.5 && Math.abs(child.height - shape.height) < 0.5 && fillColor(child.fills),
+    )
+    const surface = backgroundLayer && 'fills' in backgroundLayer ? backgroundLayer : shape
+    const label = labels.find(text => visibleIn(text, shape))
+    samples[buttonKey(format, state)] = {
+      background: fillColor(surface.fills) ?? 'transparent', radius: surface.borderRadius || 0,
+      style: seed.style, color: seed.color,
+      label: label ? {
+        color: fillColor(label.fills) ?? 'inherit', family: label.fontFamily, weight: label.fontWeight, align: label.align ?? 'center',
+      } : null,
+    }
+  })
+  return samples
 }
 
 export function preflight(draft: Draft): Plan {
@@ -208,17 +298,23 @@ export function preflight(draft: Draft): Plan {
       return same(values.get('estilo'), style) && same(values.get('color'), color)
     }) ?? iconSources[0],
   }))
-  const buttons = template.families.map(family => family.map((component, index): ButtonSeed | undefined => {
-    const main = component.mainInstance()
-    const slot = main?.type === 'board' ? pickSlot(main, iconSet, props(component).get('icono') ?? '') : undefined
-    if (!slot) return undefined
-    const source = slot.component()
-    const values = source?.isVariant() ? props(source) : undefined
-    const style = styles.find(value => same(values?.get('estilo'), value)) ?? 'Sólido'
-    const color = colors.find(value => same(values?.get('color'), value)) ?? buttonDefaults[buttonVariants[index].state].icon
-    return { component, page: buttonPage, slotComponentId: source?.id, style, color }
-  })).find(family => family.every((seed): seed is ButtonSeed => seed !== undefined))
-  if (!buttons) throw new Error(`En «${template.path}» no se pudo identificar una instancia de icono única en cada Estado y Formato de una misma familia.`)
+  const family = templateFamily(template, iconSet)
+  if (!family.every(seed => seed?.slot)) throw new Error(`En «${template.path}» no se pudo identificar una instancia de icono única en cada Estado y Formato de una misma familia.`)
+  const buttons = family.map((seed, index): ButtonSeed => {
+    const { component, labels, slot, style, color } = seed!
+    if (!labels.length) {
+      const { format, state } = buttonVariants[index]
+      throw new Error(`No se pudo identificar la etiqueta de ${format} / ${state} en la plantilla.`)
+    }
+    // Penpot conserva el estilo del primer tramo al cambiar characters. Evita aplanar etiquetas con estilos mixtos.
+    if (labels.some(label => [
+      label.fontId, label.fontFamily, label.fontVariantId, label.fontSize, label.fontWeight, label.fontStyle,
+      label.lineHeight, label.letterSpacing, label.textTransform, label.textDecoration, label.direction, label.align, label.fills,
+    ].includes('mixed'))) {
+      throw new Error('Una etiqueta de la plantilla tiene estilos mixtos. Usa una etiqueta con estilo uniforme para conservar su formato.')
+    }
+    return { component, page: buttonPage, slotComponentId: slot?.component()?.id, style, color, labelCount: labels.length }
+  })
   const tokens = new Map<IconColor, TokenColor>()
   const available = activeColors()
   for (const color of colors) {
@@ -279,13 +375,26 @@ async function duplicateVariant(
     return Object.entries(desired).every(([name, value]) => same(values.get(name), value))
   })) throw new Error(`La combinación ya existe en «${set.path}». Vuelve a validar el lote.`)
   const existing = new Set(members.map(member => member.id))
-  component.addVariant()
-  const copy = await waitFor(plan.fileId, page, () => {
+  const sourceProps = Object.entries(component.variantProps)
+  const [last] = sourceProps.at(-1) ?? []
+  function identifyCopy(): LibraryVariantComponent | undefined {
     const selected = new Set(penpot.selection.map(shape => shape.id))
     const added = metadata.variantComponents().filter((member): member is LibraryVariantComponent => !existing.has(member.id) && member.isVariant())
-    const ours = added.filter(member => selected.has(member.mainInstance()?.id))
-    if (ours.length === 1) return ours[0]
-  }, `Penpot no confirmó la nueva variante en «${set.path}». Revisa el conjunto y usa Deshacer si quedó una copia.`)
+    const matching = added.filter(member => last && /^Value \d+$/.test(member.variantProps[last]) && member.variantProps[last] !== component.variantProps[last]
+      && sourceProps.slice(0, -1).every(([name, value]) => member.variantProps[name] === value))
+    const confirmed = matching.filter(member => selected.has(member.mainInstance()?.id))
+    return confirmed.length === 1 ? confirmed[0] : added.length === 1 && matching.length === 1 ? matching[0] : undefined
+  }
+  let copy: LibraryVariantComponent
+  try {
+    component.addVariant()
+    copy = await waitFor(plan.fileId, page, identifyCopy,
+      `Penpot no confirmó la nueva variante en «${set.path}». Revisa el conjunto si aparecieron copias simultáneas.`)
+  } catch (error) {
+    const partial = identifyCopy()
+    if (partial) created.push({ component: partial, page })
+    throw error
+  }
   created.push({ component: copy, page })
   const board = copy.mainInstance()
   if (board?.type !== 'board') throw new Error('Penpot no devolvió el marco de la variante nueva.')
@@ -309,6 +418,13 @@ export async function generate(draft: Draft, plan: Plan): Promise<void> {
   const imported: { page: Page; id: string }[] = []
   const newIcons = new Map<string, LibraryVariantComponent>()
   const selection = penpot.selection.map(shape => shape.id)
+  const containers = [
+    { set: iconSet, page: plan.icons[0].page }, { set: template, page: plan.buttons[0].page },
+  ].flatMap(({ set, page }) => {
+    const board = page.getShapeById(set.metadata.id)
+    if (board?.type !== 'board' || board.flex || board.grid) return []
+    return [{ set, page, board, width: board.width, height: board.height, members: new Set(set.members.map(member => member.id)) }]
+  })
   const undo = penpot.history.undoBlockBegin()
   try {
     for (const seed of plan.icons) {
@@ -357,9 +473,29 @@ export async function generate(draft: Draft, plan: Plan): Promise<void> {
       if (!slot || !icon || (seed.slotComponentId && slot.component()?.id !== seed.slotComponentId)) {
         throw new Error(`Penpot no pudo localizar el icono de ${format} / ${state} en la variante duplicada.`)
       }
+      const source = seed.component.mainInstance()
+      const labels = labelsIn(board, slot.id, values.get('icono') ?? '')
+      if (labels.length !== seed.labelCount) throw new Error(`Penpot no pudo identificar las etiquetas de ${format} / ${state}.`)
+      for (const label of labels) label.characters = name
       slot.swapComponent(icon)
-      await waitFor(fileId, seed.page, () => instanceHeads(board).some(head => head.component()?.id === icon.id) ? true : undefined,
+      const instance = await waitFor(fileId, seed.page, () => instanceHeads(board).find(head => head.component()?.id === icon.id),
         `Penpot no pudo enlazar el nuevo icono en ${format} / ${state}.`)
+      if (Math.abs(instance.width - iconSize) >= 0.01 || Math.abs(instance.height - iconSize) >= 0.01) instance.resize(iconSize, iconSize)
+      if (typeof penpot.waitForLayoutUpdate === 'function') await penpot.waitForLayoutUpdate(6000)
+      if (Math.abs(board.width - source.width) >= 0.01 || Math.abs(board.height - source.height) >= 0.01) {
+        if (board.flex || board.grid) {
+          board.horizontalSizing = 'fix'
+          board.verticalSizing = 'fix'
+        }
+        board.resize(source.width, source.height)
+        if (typeof penpot.waitForLayoutUpdate === 'function') await penpot.waitForLayoutUpdate(6000)
+      }
+      await waitFor(fileId, seed.page, () => {
+        if (labels.every(label => label.characters === name) && Math.abs(board.width - source.width) < 0.01
+          && Math.abs(board.height - source.height) < 0.01 && Math.abs(instance.width - iconSize) < 0.01
+          && Math.abs(instance.height - iconSize) < 0.01) return true
+      }, `Penpot no conservó las dimensiones o las etiquetas de ${format} / ${state}.`)
+
     }
   } catch (error) {
     try {
@@ -372,6 +508,14 @@ export async function generate(draft: Draft, plan: Plan): Promise<void> {
       for (const { id, page } of imported.reverse()) {
         await activate(fileId, page)
         page.getShapeById(id)?.remove()
+      }
+      for (const { set, page, board, width, height, members } of containers) {
+        const current = set.metadata.variantComponents()
+        if (current.length === members.size && current.every(member => members.has(member.id))
+          && (board.width !== width || board.height !== height)) {
+          await activate(fileId, page)
+          board.resize(width, height)
+        }
       }
     } catch {
       const message = error instanceof Error ? error.message : 'Penpot interrumpió la generación.'
