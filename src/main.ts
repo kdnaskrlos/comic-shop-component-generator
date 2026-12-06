@@ -1,7 +1,7 @@
 import '@fontsource-variable/plus-jakarta-sans'
 import './style.css'
 import {
-  buttonDefaults, colors, formats, maxSvgBytes, palette, states, styles, tokenRoles, validateName,
+  buttonDefaults, colors, formats, maxSvgBytes, palette, states, styles, validateName,
   type Catalog, type Draft, type IconStyle, type Reply, type Request, type TokenSelection,
 } from './model'
 import { colorize } from './paint'
@@ -113,10 +113,10 @@ function renderPreview() {
     }
   }
   preview.replaceChildren(table)
-  if (template.value || Object.keys(selectedTokens()).length) {
+  if (tab === 'buttons' || Object.keys(selectedTokens()).length) {
     const note = document.createElement('p')
     note.className = 'variant-note'
-    note.textContent = 'La muestra usa el estilo inicial. Penpot aplicará los recursos seleccionados.'
+    note.textContent = tab === 'buttons' ? 'Muestra orientativa. Los botones conservarán el diseño de la plantilla.' : 'Penpot aplicará los tokens seleccionados.'
     preview.append(note)
   }
 }
@@ -170,45 +170,34 @@ function wireUpload(style: IconStyle, prefix: string) {
 
 function selectedTokens(): TokenSelection {
   const tokens: TokenSelection = {}
-  for (const role of tokenRoles) {
+  for (const role of colors) {
     const input = tokenFields.querySelector<HTMLSelectElement>(`select[data-token="${role}"]`)
     if (input?.value && !input.disabled) tokens[role] = input.value
   }
   return tokens
 }
 
-function updateTemplate() {
-  for (const state of states) {
-    const select = tokenFields.querySelector<HTMLSelectElement>(`select[data-token="${state}"]`)
-    if (select) {
-      select.disabled = !!template.value
-      select.closest('label')!.hidden = !!template.value
-    }
-  }
-}
-
 function applyCatalog(catalog: Catalog) {
   const priorTemplate = template.value
   const priorTokens = selectedTokens()
   libraryStatus.textContent = `${catalog.file} · ${catalog.page}`
-  template.replaceChildren(new Option('Estilo inicial', ''), ...catalog.templates.map(item => new Option(item.label, item.id)))
-  if (catalog.templates.some(item => item.id === priorTemplate)) template.value = priorTemplate
+  template.replaceChildren(new Option(catalog.templates.length ? 'Selecciona un conjunto' : 'Sin conjuntos compatibles', ''), ...catalog.templates.map(item => new Option(item.label, item.id)))
+  template.value = catalog.templates.some(item => item.id === priorTemplate) ? priorTemplate : catalog.preferredTemplateId
   tokenFields.replaceChildren()
   if (catalog.tokens.length) {
-    for (const role of tokenRoles) {
+    for (const role of colors) {
       const label = document.createElement('label')
       label.className = 'field'
-      label.textContent = colors.some(color => color === role) ? `Icono · ${role}` : `Botón · ${role}`
+      label.textContent = `Icono · ${role}`
       const select = document.createElement('select')
       select.dataset.token = role
-      select.append(new Option('Estilo inicial', ''), ...catalog.tokens.map(token => new Option(token, token)))
+      select.append(new Option('Color inicial', ''), ...catalog.tokens.map(token => new Option(token, token)))
       const prior = priorTokens[role]
       if (prior && catalog.tokens.includes(prior)) select.value = prior
       label.append(select)
       tokenFields.append(label)
     }
   }
-  updateTemplate()
   mapping.hidden = false
   invalidate()
   renderPreview()
@@ -243,9 +232,9 @@ window.addEventListener('message', (event: MessageEvent<Reply>) => {
   if (!pending || message.id !== pending.id) return
   if (message.type === 'validated' && pending.type === 'validate') {
     ticket = message.id
-    setStatus(`Listo para crear 15 variantes en «${message.page}».`, 'success')
+    setStatus(`Listo para añadir 6 variantes a «${message.iconSet}» y 9 a «${message.buttonSet}».`, 'success')
   } else if (message.type === 'generated' && pending.type === 'generate') {
-    setStatus('Listo. Se crearon 6 variantes de iconos y 9 de botones.', 'success')
+    setStatus('Listo. Se añadieron 6 variantes de iconos y 9 de botones a sus conjuntos.', 'success')
   } else if (message.type === 'error') {
     setStatus(message.message, 'error')
   } else {
@@ -268,7 +257,6 @@ showIcons.addEventListener('click', () => { tab = 'icons'; renderPreview() })
 showButtons.addEventListener('click', () => { tab = 'buttons'; renderPreview() })
 refresh.addEventListener('click', requestCatalog)
 mapping.addEventListener('change', () => {
-  updateTemplate()
   invalidate()
   renderPreview()
 })

@@ -18,17 +18,9 @@ export const buttonDefaults = {
   Inactivo: { background: '#ededed', icon: 'Gris', text: '#666666' },
   Hover: { background: '#ff9b69', icon: 'Negro', text: '#171717' },
 } as const
-export const buttonSizes = {
-  Móvil: { width: 44, height: 44 },
-  Compacto: { width: 124, height: 40 },
-  Extendido: { width: 192, height: 48 },
-}
-
 export const iconVariants = styles.flatMap(style => colors.map(color => ({ style, color })))
 export const buttonVariants = formats.flatMap(format => states.map(state => ({ state, format })))
-export const tokenRoles = [...colors, ...states] as const
-export type TokenRole = typeof tokenRoles[number]
-export type TokenSelection = Partial<Record<TokenRole, string>>
+export type TokenSelection = Partial<Record<IconColor, string>>
 
 export interface Draft {
   name: string
@@ -42,6 +34,7 @@ export interface Catalog {
   page: string
   tokens: string[]
   templates: { id: string; label: string }[]
+  preferredTemplateId: string
 }
 
 export type Request =
@@ -51,7 +44,7 @@ export type Request =
 
 export type Reply =
   | { type: 'catalog'; id: number; catalog: Catalog }
-  | { type: 'validated'; id: number; page: string }
+  | { type: 'validated'; id: number; iconSet: string; buttonSet: string }
   | { type: 'generated'; id: number }
   | { type: 'error'; id: number; message: string }
 
@@ -73,10 +66,6 @@ export function key(value: string): string {
 
 export function pathKey(path: string): string {
   return path.split('/').filter(part => part.trim()).map(key).join('/')
-}
-
-export function familyPath(family: 'Iconos' | 'Botones', name: string): string {
-  return `Comic Shop / ${family} / ${name}`
 }
 
 export function buttonKey(format: ButtonFormat, state: ButtonState): string {
