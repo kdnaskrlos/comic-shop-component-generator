@@ -1,5 +1,11 @@
 # Bitácora — Comic Shop Component Generator
 
+## 2026-12-06 — v0.1.2 publicada en GitHub Pages
+
+- Se integró el [PR #2](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/2) en `cfdc07c`. El [workflow #47604553517](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47604553517) aprobó la compilación, las pruebas y el despliegue. La verificación local pasó diez pruebas.
+- Los diez archivos, la raíz y el manifiesto con parámetro de versión devolvieron HTTP 200 y coincidieron con la compilación de `cfdc07c`.
+- Próximo paso. Ejecutar el diagnóstico en Penpot y analizar el JSON del documento real.
+
 ## 2026-12-06 — Diagnóstico de recursos v0.1.2
 
 - El propietario confirmó que v0.1.1 seguía sin detectar las plantillas después de reinstalarla. Se añadió un diagnóstico de solo lectura con resumen, copia y JSON para comparar los datos reales con los filtros existentes.

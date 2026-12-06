@@ -1,12 +1,13 @@
 # Estado actual — Comic Shop Component Generator
 
 - Actualización del 6 de diciembre de 2026.
-- Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.1`. El código inicial fue publicado en `f79ced5`.
-- v0.1.1 publicada en GitHub Pages desde `66b9b2f`, commit de integración del [PR #1](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/1).
+- Repositorio público [kdnaskrlos/comic-shop-component-generator](https://github.com/kdnaskrlos/comic-shop-component-generator), rama `main`, versión `0.1.2`. El código inicial fue publicado en `f79ced5`.
+- v0.1.2 publicada en GitHub Pages desde `cfdc07c`, commit de integración del [PR #2](https://github.com/kdnaskrlos/comic-shop-component-generator/pull/2).
 
 ## Iteración de diagnóstico v0.1.2
 
-- Rama `fix/v0.1.2-diagnostics` basada en `3e52522`. GitHub Pages sigue sirviendo v0.1.1.
+- El [workflow de GitHub Pages #47604553517](https://github.com/kdnaskrlos/comic-shop-component-generator/actions/runs/47604553517) completó con éxito la compilación, las pruebas y el despliegue. Las diez pruebas también pasaron en la compilación local de `cfdc07c`.
+- Los diez archivos publicados, la raíz y el manifiesto con parámetro de versión devolvieron HTTP 200 sin autenticación y coincidieron byte por byte con la compilación local.
 - Evidencia reportada por el propietario. Tras reinstalar v0.1.1 y limpiar la caché, Penpot sigue mostrando «Sin conjuntos compatibles». Funcionan la instalación, los SVG, la vista previa de iconos y los tres tokens por defecto. Se reportan 12 variantes nativas de iconos y 18 de botones que se pueden intercambiar manualmente.
 - Implementado un informe local de solo lectura. Compara biblioteca, páginas, contenedores, `Variants.properties`, `variantComponents()`, `variantProps`, capas e instancias y el resultado de los filtros actuales. Captura errores por operación y registra los permisos efectivos como desconocidos.
 - Evidencia directa. TypeScript y compilación aprobados, diez pruebas automatizadas aprobadas, comprobación de copia y descarga en Chromium con Penpot simulado. La causa del fallo en el documento real sigue pendiente de su JSON.
@@ -30,7 +31,7 @@ Ampliar `Iconos / Navegación` con seis variantes de 24 × 24 px y el conjunto d
 
 ## Actualizar en Penpot
 
-Cierra el plugin. Para una prueba sin caché previa, abre Penpot en una ventana privada nueva, inicia sesión e instala el manifiesto de producción desde el gestor de plugins. Para actualizar el perfil habitual, elimina la entrada anterior del gestor, borra los archivos en caché del navegador y reinstala desde el mismo manifiesto. Confirma la versión al abrir `Recursos de Penpot`: si el archivo tiene activos los tokens del sistema, se preseleccionan `color.negro`, `color.blanco` y `nav.icono.inactivo`. [Gestor de plugins de Penpot](https://help.penpot.app/plugins/getting-started/) · [Caché de recursos](https://help.penpot.app/plugins/deployment/).
+Cierra el plugin. Para una prueba sin caché previa, abre Penpot en una ventana privada nueva, inicia sesión e instala el manifiesto de producción desde el gestor de plugins. Para actualizar el perfil habitual, elimina la entrada anterior del gestor, borra los archivos en caché del navegador y reinstala desde el mismo manifiesto. Confirma que el encabezado muestre `v0.1.2`. En el documento real, abre **Diagnóstico de recursos**, ejecuta el diagnóstico y descarga el JSON. [Gestor de plugins de Penpot](https://help.penpot.app/plugins/getting-started/) · [Caché de recursos](https://help.penpot.app/plugins/deployment/).
 
 ## Pendientes y decisiones
 
@@ -41,4 +42,4 @@ Cierra el plugin. Para una prueba sin caché previa, abre Penpot en una ventana 
 
 ## Siguiente paso
 
-Tras revisar la v0.1.2, ejecutar el diagnóstico en el documento real y adjuntar a la revisión el JSON inspeccionado.
+Ejecutar el diagnóstico de v0.1.2 en el documento real y compartir el JSON revisado para analizar la causa del fallo de detección.
